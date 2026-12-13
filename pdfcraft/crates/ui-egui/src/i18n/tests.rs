@@ -716,6 +716,15 @@ fn translation_gaps_report() {
         if missing.len() > SHOWN {
             line.push_str(", …");
         }
+        // `PDFCRAFT_I18N_GAPS_DIR`: every missing key of each language as catalog rows to translate
+        // (`context<TAB>English<TAB>`), one `<code>.tsv` per language.
+        if let Some(dir) = std::env::var_os("PDFCRAFT_I18N_GAPS_DIR") {
+            let rows: String = missing.iter().map(|(context, source)| format!("{context}\t{source}\t\n")).collect();
+            let path = std::path::Path::new(&dir).join(format!("{}.tsv", lang.code()));
+            if let Err(e) = std::fs::write(&path, rows) {
+                line.push_str(&format!(" (could not write {}: {e})", path.display()));
+            }
+        }
         report.push_str(&line);
         report.push('\n');
     }

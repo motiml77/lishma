@@ -108,6 +108,11 @@ pub fn english_name_for_code(code: &str) -> &str {
 /// The `language` preference value that follows the system locale.
 pub const AUTO: &str = "auto";
 
+/// The language the desktop and web apps open in until a language is chosen (Preferences ▸ Interface language, or
+/// `--language`): Hebrew. A build without its catalogs shows English instead. [`AUTO`] stays on offer, to follow
+/// the system.
+pub const DEFAULT_LANGUAGE: &str = "he";
+
 /// One UI language PdfCraft offers, when its catalogs are embedded: what the app needs beyond
 /// them. Its name and translations come from craft-i18n.
 pub struct LangInfo {

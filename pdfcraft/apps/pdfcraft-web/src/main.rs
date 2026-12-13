@@ -54,7 +54,12 @@ fn main() {
                     app.build_date = option_env!("PDFCRAFT_BUILD_DATE").map(str::to_owned);
                     // The web host always draws with eframe's WebGL (glow) renderer.
                     app.renderer = Some("WebGL (glow)".to_owned());
+                    let chosen = settings.get().behavior.language.as_deref().and_then(pdfcraft_ui_egui::i18n::normalize_pref).is_some();
                     app.apply_settings(&settings.get());
+                    // Until a language is chosen the app opens in the default one.
+                    if !chosen {
+                        app.language = pdfcraft_ui_egui::i18n::DEFAULT_LANGUAGE.to_string();
+                    }
                     app.attach_settings(settings);
                     // `?embedded`: hide external community links when framed without `allow-popups` (#2490).
                     if query_flag("embedded") {
@@ -122,11 +127,12 @@ fn main() {
     });
 }
 
-/// The language the interface starts in: the saved preference, else the browser's.
+/// The language the interface starts in: the saved preference, else
+/// [`DEFAULT_LANGUAGE`](pdfcraft_ui_egui::i18n::DEFAULT_LANGUAGE).
 #[cfg(target_arch = "wasm32")]
 fn startup_lang(saved: Option<&str>) -> pdfcraft_ui_egui::i18n::Lang {
-    use pdfcraft_ui_egui::i18n::{AUTO, Lang, normalize_pref};
-    Lang::from_pref(saved.and_then(normalize_pref).unwrap_or(AUTO))
+    use pdfcraft_ui_egui::i18n::{DEFAULT_LANGUAGE, Lang, normalize_pref};
+    Lang::from_pref(saved.and_then(normalize_pref).unwrap_or(DEFAULT_LANGUAGE))
 }
 
 /// Installs the framework runtime on eframe's context, with the interface fonts of `lang`. Once
