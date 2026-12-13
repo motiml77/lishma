@@ -73,6 +73,7 @@ fn results(app: &mut PdfCraftApp, ctx: &egui::Context) {
     app.attachment_description_pass(ctx);
     // Comments.
     app.comment_props_pass(ctx);
+    app.comment_title_pass(ctx);
     app.create_stamp_pass(ctx);
     app.summarize_pass();
 

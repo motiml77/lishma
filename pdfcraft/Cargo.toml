@@ -211,6 +211,7 @@ vello_cpu = { path = "vendor/vello_cpu" }
 
 # END port-kit framework patch
 
-# lishma: a local copy of one craft-libs crate with one change (see ../craft-libs-patches/README.md).
+# lishma: local copies of craft-libs crates, each with a small change (see ../craft-libs-patches/README.md).
 [patch."https://github.com/storytold/craft-libs"]
 craft-ui-contract = { path = "../craft-libs-patches/ui-contract" }
+craft-review = { path = "../craft-libs-patches/review" }

@@ -111,6 +111,9 @@ pub fn panel_body(app: &mut PdfCraftApp, ui: &mut egui::Ui, cx: &mut BodyCx<'_>,
     if let Some((p, i)) = app.views.get_mut(index).and_then(|v| v.session.comments.props_request.take()) {
         app.open_comment_props(&ctx, p, i);
     }
+    if let Some((p, i)) = app.views.get_mut(index).and_then(|v| v.session.comments.title_request.take()) {
+        app.open_comment_title(&ctx, p, i);
+    }
     if let Some(text) = app.views.get_mut(index).and_then(|v| v.session.comments.copy_text_request.take()) {
         app.put_text(&text);
     }

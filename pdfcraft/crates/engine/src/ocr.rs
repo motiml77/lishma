@@ -132,10 +132,10 @@ pub struct OcrSettings {
     pub engine: EngineChoice,
     /// How the engines' readings combine (see [`MergeStrategy`]).
     pub strategy: MergeStrategy,
-    /// Preprocessing, all off by default (a scan is passed through as rendered):
-    /// straighten pages scanned at 90°/180°/270°.
+    /// Preprocessing, off by default: straighten pages scanned at 90°/180°/270°.
     pub auto_rotate: bool,
-    /// Preprocessing: straighten skewed text lines.
+    /// Preprocessing: straighten skewed text lines. On by default: a skewed scan reads better straightened (its
+    /// lines also come out whole in the text layer), and a straight page is left as it is.
     pub deskew: bool,
     /// Preprocessing: 3×3 median filter.
     pub denoise: bool,
@@ -211,7 +211,7 @@ impl Default for OcrSettings {
             engine: EngineChoice::default(),
             strategy: MergeStrategy::default(),
             auto_rotate: false,
-            deskew: false,
+            deskew: true,
             denoise: false,
             binarize: false,
             remove_lines: true,
@@ -1454,14 +1454,16 @@ mod tests {
         assert_eq!(EngineChoice::Tesseract.default_strategy(), MergeStrategy::PrimaryOnly);
     }
 
-    /// Settings default to today's behavior: ocrs, PrimaryOnly, no preprocessing, searchable.
+    /// Settings default to ocrs, PrimaryOnly and searchable output; of the page steps only deskew is on (it leaves a
+    /// straight page as it is), and rule removal.
     #[test]
     fn settings_default_to_the_ocrs_status_quo() {
         let s = OcrSettings::default();
         assert_eq!(s.engine, EngineChoice::Ocrs);
         assert_eq!(s.strategy, MergeStrategy::PrimaryOnly);
         assert_eq!(s.output_mode, OutputMode::Searchable);
-        assert!(!s.auto_rotate && !s.deskew && !s.denoise && !s.binarize);
+        assert!(s.deskew && s.remove_lines);
+        assert!(!s.auto_rotate && !s.denoise && !s.binarize);
         assert_eq!(s.region, None);
         assert_eq!(s.low_confidence_threshold, 60.0);
         assert_eq!(s.tesseract_path, None, "no configured tesseract path by default: the PATH decides");

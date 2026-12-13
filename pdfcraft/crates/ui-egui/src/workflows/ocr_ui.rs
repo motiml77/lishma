@@ -45,7 +45,7 @@ pub struct OcrDraft {
     pub engine: EngineChoice,
     /// How two engines' readings combine.
     pub strategy: MergeStrategy,
-    /// Preprocessing flags, all off by default.
+    /// Preprocessing flags: deskew on by default, the others off.
     pub auto_rotate: bool,
     pub deskew: bool,
     pub denoise: bool,
@@ -79,7 +79,7 @@ impl Default for OcrDraft {
             engine: EngineChoice::default(),
             strategy: MergeStrategy::default(),
             auto_rotate: false,
-            deskew: false,
+            deskew: true,
             denoise: false,
             binarize: false,
             remove_lines: true,

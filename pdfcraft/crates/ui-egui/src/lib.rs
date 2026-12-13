@@ -780,6 +780,8 @@ pub struct PdfCraftApp {
     pub sign_graphic: sign_ui::SignGraphic,
     /// The Comment Properties dialog, while it is open.
     pub comment_props: Option<comment_props::CommentPropsDialog>,
+    /// The comment the open Title dialog names.
+    pub(crate) comment_title: Option<dialogs::comment_title_ui::TitleDraft>,
     pub redact_prefs: RedactPrefs,
     /// The Redaction Tool Properties kept for the next run (what the last OK with "Make
     /// properties default" ticked left).

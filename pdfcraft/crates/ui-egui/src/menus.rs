@@ -276,14 +276,34 @@ fn english_label(command: &CommandRef) -> Option<String> {
     FILL.iter().find(|(id, _)| *id == command.id).map(|(_, label)| (*label).to_owned())
 }
 
-/// Puts the English names on the menu model, for the bar's mnemonics and the Help search.
+/// Puts the English names on the menu model, for the bar's mnemonics and the Help search. Not in a right-to-left
+/// interface language: there a label without Latin letters would show its English access key in brackets, "קובץ(F)",
+/// a Latin letter that splits the label's direction and that Hebrew menus do not use; the Help search then matches the
+/// labels as shown.
 fn name_in_english(nodes: &mut [Node]) {
+    if crate::i18n::current().rtl() {
+        return;
+    }
     for node in nodes {
         match node {
             Node::Item(item) => item.english = english_label(&item.command),
             Node::Submenu { label, english, children, .. } => {
                 *english = TITLES.iter().find(|t| tl!(t) == label.as_str()).map(|t| (*t).to_owned());
                 name_in_english(children);
+            }
+            _ => {}
+        }
+    }
+}
+
+/// Takes the English names off `nodes` and their submenus (see `name_in_english`).
+fn forget_english(nodes: &mut [Node]) {
+    for node in nodes {
+        match node {
+            Node::Item(item) => item.english = None,
+            Node::Submenu { english, children, .. } => {
+                *english = None;
+                forget_english(children);
             }
             _ => {}
         }
@@ -421,8 +441,13 @@ impl PdfCraftApp {
             Menu::new(tl!("Help"), help).role(MenuRole::Help),
         ])
         .documents(self.menu_documents());
+        // English names give a label without Latin letters its English access key; not in a right-to-left language
+        // (see `name_in_english`).
+        let rtl = crate::i18n::current().rtl();
         for menu in &mut bar.menus {
-            menu.english = TITLES.iter().find(|t| tl!(t) == menu.title.as_str()).map(|t| (*t).to_owned());
+            if !rtl {
+                menu.english = TITLES.iter().find(|t| tl!(t) == menu.title.as_str()).map(|t| (*t).to_owned());
+            }
             name_in_english(&mut menu.children);
         }
         bar.tag_item(&CommandRef::new("help.about"), ItemRole::About);
@@ -529,7 +554,14 @@ impl PdfCraftApp {
     pub(crate) fn menu_bar_ui(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         let target = shell_target(&ctx);
-        let bar = craft::menu::layout(&self.menu_bar(&ctx), target, &layout_options()).bar;
+        let mut bar = craft::menu::layout(&self.menu_bar(&ctx), target, &layout_options()).bar;
+        // The layout names its own items (Quit, About, Preferences) in English too: not in a right-to-left language.
+        if crate::i18n::current().rtl() {
+            for menu in &mut bar.menus {
+                menu.english = None;
+                forget_english(&mut menu.children);
+            }
+        }
         let modal = gated(self);
         if *self.window_menu_bar != bar {
             *self.window_menu_bar = bar;

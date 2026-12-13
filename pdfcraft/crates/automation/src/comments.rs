@@ -205,6 +205,7 @@ impl Automation {
                 "type": c.subtype,
                 "intent": c.intent,
                 "author": c.author,
+                "subject": c.subject,
                 "contents": c.contents,
                 "modified": c.modified,
                 "rect": crate::view_rect(&doc.info, c.page, c.shown_rect(doc.info.pages.get(c.page).map_or(0, |p| p.rotation))),
@@ -772,6 +773,10 @@ impl Automation {
         let mut edits = Vec::new();
         if let Some(text) = a.opt_str("contents")? {
             edits.push(Edit::SetAnnotationContents { page, index, text: text.to_string() });
+        }
+        // The comment's title: its subject (`/Subj`), which the Comments panel shows over its text; empty removes it.
+        if let Some(title) = a.opt_str("title")? {
+            edits.push(Edit::SetAnnotationInfo { page, index, author: None, subject: Some(title.trim().to_owned()), icon: None });
         }
         let (color, opacity, width) = (a.color("color")?, a.opt_num("opacity")?, a.opt_num("width")?);
         if let Some(o) = opacity.filter(|&o| !(0.0..=1.0).contains(&o)) {

@@ -2970,6 +2970,27 @@ fn a_markups_marked_text_can_be_changed() {
     assert_eq!(get(&mut a, &id)["rect"], whole["rect"]);
 }
 
+/// `comment_edit` gives a comment a title (its subject), which `comment_list` reports and an empty title removes.
+#[test]
+fn comment_edit_sets_and_removes_a_title() {
+    let dir = workdir("comment-title");
+    let mut a = auto(&dir);
+    let doc = ok(&mut a, "doc_open", json!({ "path": "a.pdf" }))["doc"].as_u64().unwrap();
+    let id = ok(&mut a, "comment_add", json!({ "doc": doc, "page": 2, "type": "highlight", "find": "Page 2", "contents": "check" }))["comment"]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let subject = |a: &mut Automation| {
+        let list = ok(a, "comment_list", json!({ "doc": doc }));
+        list["comments"].as_array().unwrap().iter().find(|c| c["id"] == id.as_str()).unwrap()["subject"].clone()
+    };
+    assert_ne!(subject(&mut a), json!("שאלה על התקציב"));
+    ok(&mut a, "comment_edit", json!({ "doc": doc, "id": id, "title": "  שאלה על התקציב " }));
+    assert_eq!(subject(&mut a), json!("שאלה על התקציב"), "the title is trimmed and kept");
+    ok(&mut a, "comment_edit", json!({ "doc": doc, "id": id, "title": "" }));
+    assert!(subject(&mut a).as_str().is_none_or(str::is_empty), "an empty title removes it");
+}
+
 /// A bad range in a compound comment edit keeps the annotation, document bytes and undo
 /// history, even when another property was queued before its invalid geometry.
 #[test]

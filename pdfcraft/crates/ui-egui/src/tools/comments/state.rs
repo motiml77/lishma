@@ -155,6 +155,8 @@ pub struct CommentView {
     pub reveal: bool,
     /// Comment Properties was asked for from the panel: (page, index).
     pub props_request: Option<(usize, usize)>,
+    /// Title… was asked for from the panel: (page, index).
+    pub title_request: Option<(usize, usize)>,
     /// Make Current Properties Default was asked for: (page, index).
     pub default_request: Option<(usize, usize)>,
     /// A file attachment comment's file was asked for: (page, index, open it in a new tab

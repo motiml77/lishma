@@ -534,6 +534,7 @@ impl PdfCraftApp {
             initials: None,
             sign_graphic: sign_ui::SignGraphic::Name,
             comment_props: None,
+            comment_title: None,
             redact_prefs: RedactPrefs::default(),
             redact_defaults: RedactPrefs::default(),
             redact_props: None,

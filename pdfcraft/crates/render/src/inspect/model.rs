@@ -361,6 +361,8 @@ pub struct Annotation {
     pub page: usize,
     pub subtype: String,
     pub author: Option<String>,
+    /// `/Subj`: the comment's subject, which the Comments panel shows as its title when the person set one.
+    pub subject: Option<String>,
     pub contents: Option<String>,
     pub modified: Option<String>,
     /// The original PDF `/M` value, before user-facing date formatting.
@@ -924,6 +926,7 @@ mod review_state_tests {
                 modified_pdf: None,
                 name: Some(nm.into()),
                 in_reply_to: irt.map(Into::into),
+                subject: None,
                 parent: irt.map(|k| (0, specs.iter().position(|s| s.0 == k).unwrap_or(usize::MAX))),
                 grouped: false,
                 rect: [0.0; 4],

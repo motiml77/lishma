@@ -15,3 +15,13 @@ again from that revision and re-apply the change (or drop the patch if upstream 
   (`translated_command_label`). Titles a state sets are the app's own and are left alone.
 - `Cargo.toml`: workspace fields written out; framework dependencies point at the same pinned
   revision; dev-dependencies and the test target are left out (the tests stay upstream).
+
+## review (`craft-review`)
+
+- `src/comments.rs`: `CommentThread` has an optional `title` (serde default `None`), which the comments
+  search matches too (`matches`).
+- `src/ui/comments/row.rs`: a card shows its thread's title, in the body's strong face, over the
+  comment's text.
+- `src/ui/*/stories.rs`: the stories' threads name no title.
+- `Cargo.toml`: as for ui-contract; the lib's own test target is off (`test = false`).
+- `src/ui/comments.rs`: a card with a title is named by it first (its accessible name).

@@ -1,0 +1,41 @@
+# Local copy of storytold/craft-libs crates/review at 9888a585552d872ec94734daf064f96a0a25c41e, carried by lishma with one change
+# (see ../README.md). Its own tests stay in craft-libs.
+[package]
+name = "craft-review"
+description = "Review for Craft apps: comments and threads, annotations, signatures, version history and revisions; presence, voting, chat and join over the app's own transport."
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+autotests = false
+
+[lib]
+# The lib's test target is the crate's one test executable: its trials and, with `screen-testing`, the
+# screen tests in tests/it.
+harness = false
+test = false
+
+
+[features]
+suite = ["screen-testing", "craft-ui/suite"]
+default = []
+# The review widgets (`craft_review::ui`).
+ui = ["dep:craft-keymap", "dep:craft-pages", "craft-pages/ui", "dep:craft-ui", "dep:craft-host", "dep:craft-theme", "dep:egui"]
+# The stories and the integration tests (`tests/it`).
+screen-testing = ["ui", "craft-ui/testing", "craft-pages/screen-testing"]
+
+[dependencies]
+# Saved signature images are stored as base64 PNG text.
+base64 = "0.23"
+craft-behavior = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
+craft-host = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e", optional = true, features = ["ui"] }
+craft-i18n = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
+craft-keymap = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e", optional = true }
+craft-pages = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e", optional = true }
+craft-theme = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e", optional = true }
+craft-ui = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e", optional = true }
+egui = { version = "0.37", default-features = false, optional = true }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+kurbo = { version = "0.13", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }

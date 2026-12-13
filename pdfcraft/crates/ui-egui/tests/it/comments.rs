@@ -1905,6 +1905,57 @@ fn search_finds_a_comment_by_the_status_set_on_one_of_its_replies() {
     assert_eq!(h.query_all_by_label("No comments match.").count(), 0);
 }
 
+// Contributor-original PDF: one note whose subject is a title the person gave, one whose subject is the kind name
+// editors write on their own ("Sticky Note"), which is no title.
+const TITLED_FIXTURE: &[u8] = b"%PDF-1.7
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Annots [5 0 R 6 0 R] >> endobj
+5 0 obj << /Type /Annot /Subtype /Text /Rect [20 140 40 160] /T (Alpha) /Subj (Budget question) /Contents (Is the total right?) >> endobj
+6 0 obj << /Type /Annot /Subtype /Text /Rect [60 140 80 160] /T (Beta) /Subj (Sticky Note) /Contents (Plain note) >> endobj
+trailer << /Root 1 0 R >>
+%%EOF";
+
+/// A comment's title heads its card, the panel's search finds a comment by its title alone, and a subject that only
+/// names the comment's kind is no title.
+#[test]
+fn comment_titles_head_their_cards_and_are_found_by_search() {
+    let h = harness_with_bytes(TITLED_FIXTURE.to_vec(), |app| app.set_option(&egui::Context::default(), "panel", "comments").unwrap());
+    let titled = h.get_by_label_contains("Budget question");
+    assert!(titled.accesskit_node().label().is_some_and(|l| l.starts_with("Budget question")), "the card is named by its title first");
+    assert_eq!(h.query_all_by_label_contains("Sticky Note, ").count(), 0, "a kind name is no title");
+    let mut h = harness_with_bytes(TITLED_FIXTURE.to_vec(), |app| {
+        app.set_option(&egui::Context::default(), "panel", "comments").unwrap();
+        app.views[0].session.comments.panel.search = "budget".into();
+        app.views[0].session.comments.panel.search_open = true;
+    });
+    h.run_steps(2);
+    h.get_by_label_contains("Is the total right?");
+    assert_eq!(h.query_all_by_label_contains("Plain note").count(), 0, "only the titled comment matches");
+}
+
+/// Title… on a comment's card menu gives the comment the typed title (its subject) as one undo step, and its card
+/// shows it.
+#[test]
+fn title_from_the_card_menu_titles_the_comment() {
+    let mut h = harness_with_bytes(TITLED_FIXTURE.to_vec(), |app| app.set_option(&egui::Context::default(), "panel", "comments").unwrap());
+    // The untitled note (index 1): Title… asks for it as the card row does.
+    h.state_mut().views[0].session.comments.title_request = Some((0, 1));
+    h.run_steps(4);
+    h.get_by_label("Title").click();
+    h.run_steps(1);
+    h.event(egui::Event::Text("Follow up".into()));
+    h.run_steps(1);
+    h.get_by_label("OK").click();
+    h.run_steps(4);
+    let doc = h.state().session.get(h.state().views[0].id).unwrap();
+    let note = doc.info.annotations.iter().find(|a| a.page == 0 && a.index == 1).unwrap();
+    assert_eq!(note.subject.as_deref(), Some("Follow up"));
+    assert!(doc.dirty, "titling a comment is a change to save");
+    let card = h.get_by_label_contains("Plain note");
+    assert!(card.accesskit_node().label().is_some_and(|l| l.starts_with("Follow up")), "the card shows the new title first");
+}
+
 // Contributor-original PDF, shaped like PyMuPDF output: every page's first comment is named
 // `fitz-A0`, so only the `/IRT` reference tells which comment a reply belongs to.
 const PER_PAGE_NAMES: &[u8] = b"%PDF-1.7

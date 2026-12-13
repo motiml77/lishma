@@ -586,6 +586,37 @@ fn language_switch_preserves_document_and_command_ids() {
     assert_eq!(ok(&mut h, &c, "ui.state", json!({}))["language"], "en");
 }
 
+/// A right-to-left interface shows its menu titles and rows without the English access key a Japanese title gets:
+/// Hebrew File reads "קובץ", not "קובץ(F)", and its rows hold no Latin letter.
+#[test]
+fn right_to_left_menus_show_no_english_access_keys() {
+    if crate::support::skip_without_catalogs("right_to_left_menus_show_no_english_access_keys")
+        || crate::support::skip_without_glyphs("right_to_left_menus_show_no_english_access_keys", "he", "")
+    {
+        return;
+    }
+    use egui_kittest::kittest::NodeT;
+    use pdfcraft_ui_egui::i18n;
+    let (mut h, c) = harness();
+    ok(&mut h, &c, "ui.set", json!({ "key": "language", "value": "he" }));
+    h.run_steps(2);
+    let he = i18n::Lang::from_code("he").unwrap();
+    let file = i18n::tr(he, "File");
+    let title =
+        |n: &egui_kittest::kittest::AccessKitNode<'_>| n.role() == egui::accesskit::Role::MenuItem && n.label().is_some_and(|l| l.starts_with(file));
+    assert_eq!(h.get_by(title).accesskit_node().label().as_deref(), Some(file), "the title is the translation alone");
+    h.get_by(title).click();
+    h.run_steps(2);
+    // Every row of the open File menu, PDF and all, without an access key in brackets: "(O)".
+    let keyed = |label: &str| {
+        let c: Vec<char> = label.chars().collect();
+        c.windows(3).any(|w| w[0] == '(' && w[1].is_ascii_alphanumeric() && w[2] == ')')
+    };
+    let rows: Vec<String> = h.query_all_by(|n| n.role() == egui::accesskit::Role::MenuItem).filter_map(|n| n.accesskit_node().label()).collect();
+    assert!(rows.len() > 6, "the File menu is open: {rows:?}");
+    assert!(!rows.iter().any(|l| keyed(l)), "no English access key in brackets: {rows:?}");
+}
+
 #[cfg(target_os = "linux")]
 fn start_autoscroll(h: &mut Harness<'static, PdfCraftApp>, c: &ControlClient) -> egui::Pos2 {
     let p = h.state().views[0].viewport_rect().center();

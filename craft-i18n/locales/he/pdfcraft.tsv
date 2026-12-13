@@ -3325,3 +3325,6 @@ document scrollbar width	Wide	רחב
 	Table borders and underlines are cleared from the image that is read, so the text between them is found; the page is not changed	קווי טבלה וקווים תחתונים מוסרים מהתמונה שנקראת, כדי שהטקסט שביניהם יזוהה; העמוד עצמו אינו משתנה
 	Keep Hebrew vowel points (nikud)	שמירת הניקוד בעברית
 	Off: the points are left out of the recognized text, so a search typed without them finds the words	כבוי: הניקוד אינו נכלל בטקסט המזוהה, כך שחיפוש בלי ניקוד מוצא את המילים
+	Title…	כותרת…
+	Comment title	כותרת ההערה
+	A short title, shown over the comment in the Comments panel	כותרת קצרה, שמוצגת מעל ההערה בחלונית ההערות

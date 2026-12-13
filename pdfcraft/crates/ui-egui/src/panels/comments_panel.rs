@@ -73,6 +73,7 @@ enum CardRow {
     OpenAttachment,
     ToggleCheck,
     CopyText,
+    Title,
     Properties,
     MakeDefault,
     CopyComment,
@@ -191,6 +192,7 @@ fn threads(doc: &pdfcraft_engine::Document, prefs: &CommentPrefs) -> (Vec<Commen
             marked: states.marked_by(a, &prefs.author),
             locked: a.locked,
             resolved: false,
+            title: title_of(a),
         });
         keys.insert(id, members);
     }
@@ -205,6 +207,61 @@ fn threads(doc: &pdfcraft_engine::Document, prefs: &CommentPrefs) -> (Vec<Commen
         })
         .collect();
     (list, ThreadMap { keys, owner })
+}
+
+/// The subjects PdfCraft and other editors write on their own, naming the comment's kind ("Highlight", "Sticky
+/// Note"), which are no title the person gave.
+const KIND_SUBJECTS: &[&str] = &[
+    "Sticky Note",
+    "Note",
+    "Comment",
+    "Text",
+    "Highlight",
+    "Underline",
+    "Strikethrough",
+    "StrikeOut",
+    "Squiggly",
+    "Rectangle",
+    "Square",
+    "Oval",
+    "Circle",
+    "Arrow",
+    "Line",
+    "Freehand Highlight",
+    "Pencil",
+    "Ink",
+    "Text Box",
+    "FreeText",
+    "Typewriter",
+    "Signature",
+    "Redact",
+    "Dynamic stamp",
+    "Sign Here",
+    "Stamp",
+    "Cloud",
+    "Polygon",
+    "Polygonal Line",
+    "PolyLine",
+    "Callout",
+    "Inserted Text",
+    "Insert Text",
+    "Caret",
+    "Replace Text",
+    "File Attachment",
+    "FileAttachment",
+    "Status",
+    "Checkmark",
+    "Cross",
+    "Dot",
+    "Text Correction",
+];
+
+/// The comment's title: its subject (`/Subj`) when the person set one, not one of the kind names editors write on
+/// their own ([`KIND_SUBJECTS`]).
+pub(crate) fn title_of(a: &Annotation) -> Option<String> {
+    let subject = a.subject.as_deref()?.trim();
+    let named_kind = subject.eq_ignore_ascii_case(&a.subtype) || KIND_SUBJECTS.iter().any(|k| k.eq_ignore_ascii_case(subject));
+    (!subject.is_empty() && !named_kind).then(|| subject.to_owned())
 }
 
 fn annotation_at(info: &DocInfo, key: (usize, usize)) -> Option<&Annotation> {
@@ -230,6 +287,7 @@ fn card_rows(doc: &pdfcraft_engine::Document, map: &ThreadMap, thread: &CommentT
     let check = if thread.marked { tl!("Remove checkmark") } else { tl!("Mark with checkmark") };
     rows.push(Entry::new(CardRow::ToggleCheck, check.to_string()));
     rows.push(Entry::new(CardRow::CopyText, tl!("Copy text").to_string()));
+    rows.push(Entry::new(CardRow::Title, tl!("Title…").to_string()).enabled(!a.locked));
     rows.push(Entry::new(CardRow::Properties, tl!("Properties…").to_string()));
     let defaultable = crate::comments::defaultable(a);
     let mut make_default = Entry::new(CardRow::MakeDefault, tl!("Make Current Properties Default").to_string()).enabled(defaultable);
@@ -401,6 +459,7 @@ pub(crate) fn show(
                 let text = annotation_at(info, key).and_then(|a| a.contents.clone()).unwrap_or_default();
                 view.session.comments.copy_text_request = Some(text);
             }
+            CardRow::Title => view.session.comments.title_request = Some(key),
             CardRow::Properties => view.session.comments.props_request = Some(key),
             CardRow::MakeDefault => view.session.comments.default_request = Some(key),
             CardRow::CopyComment => {
@@ -453,6 +512,18 @@ mod tests {
     use super::*;
 
     /// Builds a minimal annotation for comments-panel tests.
+    /// A subject the person gave is the title; a kind name editors write on their own, the subtype's name and an
+    /// empty subject are not.
+    #[test]
+    fn a_title_is_a_subject_the_person_gave() {
+        let with = |subject: Option<&str>| Annotation { subject: subject.map(Into::into), ..mock_annotation("Highlight", None) };
+        assert_eq!(title_of(&with(Some("  Budget question "))).as_deref(), Some("Budget question"));
+        assert_eq!(title_of(&with(Some("שאלה על התקציב"))).as_deref(), Some("שאלה על התקציב"));
+        for no_title in [None, Some(""), Some("Highlight"), Some("sticky note"), Some("Replace Text")] {
+            assert_eq!(title_of(&with(no_title)), None, "{no_title:?}");
+        }
+    }
+
     fn mock_annotation(subtype: &str, intent: Option<&str>) -> Annotation {
         Annotation {
             page: 0,
@@ -463,6 +534,7 @@ mod tests {
             modified_pdf: None,
             name: None,
             in_reply_to: None,
+            subject: None,
             parent: None,
             grouped: false,
             rect: [0.0; 4],

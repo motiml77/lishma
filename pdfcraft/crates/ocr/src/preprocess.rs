@@ -115,9 +115,14 @@ pub fn preprocess(image: OcrImage, source_dpi: f32, options: &PreprocessOptions)
     Ok(Preprocessed { image: current, inverse_transform: inverse, dpi })
 }
 
-/// `image` (a raster at `dpi`) as the page heuristics judge it: enlarged to 300 dpi when it is below, else as it is.
+/// `image` (a raster at `dpi`) as the page heuristics judge it: enlarged toward 300 dpi when it is below, as far as
+/// the image limits ([`MAX_SIDE`], [`MAX_PIXELS`]) allow, else as it is. The angle they find does not depend on the
+/// size, so a large page rendered at a low resolution is judged as it is rather than refused.
 fn at_300_dpi(image: &OcrImage, dpi: f32) -> Result<std::borrow::Cow<'_, OcrImage>, OcrError> {
-    if dpi < 300.0 { Ok(std::borrow::Cow::Owned(resize_bilinear(image, f64::from(300.0 / dpi))?)) } else { Ok(std::borrow::Cow::Borrowed(image)) }
+    let (w, h) = (f64::from(image.width), f64::from(image.height));
+    let fits = (f64::from(MAX_SIDE) / w.max(h)).min((f64::from(MAX_PIXELS) / (w * h)).sqrt());
+    let scale = (f64::from(300.0 / dpi)).min(fits * 0.999);
+    if scale > 1.0 { Ok(std::borrow::Cow::Owned(resize_bilinear(image, scale)?)) } else { Ok(std::borrow::Cow::Borrowed(image)) }
 }
 
 /// An affine map `(x, y) → (a·x + c·y + e, b·x + d·y + f)`, composed in f64 so mapping a
@@ -1166,5 +1171,15 @@ mod tests {
         assert_eq!(preprocess(text.clone(), 300.0, &on).unwrap().image, text);
         let ruled = page_with(400, 300, &[[20, 150, 380, 152]]);
         assert_eq!(preprocess(ruled.clone(), 300.0, &PreprocessOptions::default()).unwrap().image, ruled);
+    }
+
+    /// A large page rendered at a low resolution (enlarged to 300 dpi it would pass the image limits) is still
+    /// straightened rather than refused: deskew is on by default.
+    #[test]
+    fn deskew_judges_a_page_too_large_to_enlarge() {
+        let src = white(4000, 300);
+        let options = PreprocessOptions { deskew: true, auto_rotate: true, ..Default::default() };
+        let p = preprocess(src, 72.0, &options).expect("a page too large to enlarge is judged as it is");
+        assert_eq!((p.image.width, p.image.height), (4000, 300), "turned at its own resolution");
     }
 }
