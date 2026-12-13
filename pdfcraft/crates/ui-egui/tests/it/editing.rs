@@ -85,7 +85,7 @@ fn saved_file(path: &std::path::Path) -> Vec<u8> {
 }
 
 fn harness(pages: usize, setup: impl FnOnce(&mut PdfCraftApp) + 'static) -> Harness<'static, PdfCraftApp> {
-    let mut builder = Harness::builder().with_size(egui::vec2(1400.0, 900.0));
+    let mut builder = Harness::builder().with_size(egui::vec2(1400.0, 900.0 + crate::support::DOCUMENTS_ROW));
     if std::env::var_os("PDFCRAFT_ORGANIZE_SNAPSHOT").is_some() {
         builder = builder.wgpu();
     }
@@ -1544,7 +1544,7 @@ fn combine_files_opens_in_its_own_tab() {
     assert_eq!(h.state().active, Some(0));
     assert!(!h.state().combine_showing() && h.state().combine_tab.open);
     // The tab, in the tab strip (All tools lists Combine files too).
-    h.get_all_by_label("Combine files").find(|n| n.rect().top() < 40.0).unwrap().click();
+    h.get_by_role_and_label(egui::accesskit::Role::Tab, "Combine files").click();
     h.run_steps(3);
     assert!(h.state().combine_showing());
     // Home hides it too.
@@ -4887,7 +4887,7 @@ fn editing_existing_form_artwork_on_the_page() {
 }
 
 fn check_existing_artwork(name: &'static str, bytes: Vec<u8>) {
-    let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(move |cc| {
+    let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0 + crate::support::DOCUMENTS_ROW)).build_eframe(move |cc| {
         crate::support::install_runtime(&cc.egui_ctx);
         {
             let mut app = crate::control::new_app();

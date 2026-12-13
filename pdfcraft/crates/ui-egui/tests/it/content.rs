@@ -23,16 +23,17 @@ fn harness_bytes(bytes: Vec<u8>) -> Harness<'static, PdfCraftApp> {
 }
 
 fn harness_bytes_with_step_dt(bytes: Vec<u8>, step_dt: f32) -> Harness<'static, PdfCraftApp> {
-    let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).with_step_dt(step_dt).build_eframe(move |cc| {
-        crate::support::install_runtime(&cc.egui_ctx);
-        {
-            let mut app = crate::control::new_app();
-            app.set_option(&egui::Context::default(), "language", "en").unwrap();
-            app.open_bytes(&egui::Context::default(), "form.pdf", None, bytes.clone()).unwrap();
-            app.set_option(&egui::Context::default(), "zoom", "150").unwrap();
-            app
-        }
-    });
+    let mut h =
+        Harness::builder().with_size(egui::vec2(1400.0, 900.0 + crate::support::DOCUMENTS_ROW)).with_step_dt(step_dt).build_eframe(move |cc| {
+            crate::support::install_runtime(&cc.egui_ctx);
+            {
+                let mut app = crate::control::new_app();
+                app.set_option(&egui::Context::default(), "language", "en").unwrap();
+                app.open_bytes(&egui::Context::default(), "form.pdf", None, bytes.clone()).unwrap();
+                app.set_option(&egui::Context::default(), "zoom", "150").unwrap();
+                app
+            }
+        });
     crate::support::settle(&mut h);
     h
 }

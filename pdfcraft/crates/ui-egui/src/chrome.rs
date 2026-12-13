@@ -1,6 +1,7 @@
 //! Window composition: the shell's title bar, mode bar, document tabs, view rail, dock and page area.
 
 use craft::behavior::IconId;
+use craft::host::target::WindowState;
 use craft::keymap::CommandRef;
 use craft::menu::ThemeChoice;
 use craft::theme::ModeChoice;
@@ -9,7 +10,9 @@ use craft::ui::contract::{Bind, Outcome as _, Props as _, Show as _, ShowContain
 use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::popover::DropVeil;
 use craft::ui::runtime::env::WindowKey;
+use craft::ui::runtime::windows::{self, WindowAction, WindowHost};
 use craft::ui::shell::{AppShell, Slot, TitleBar};
+use craft::window::policy::Frame;
 
 use crate::{PdfCraftApp, side_panels};
 
@@ -138,14 +141,47 @@ fn title_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         })
         .show(ui, |ui, _| {
             let home = app.active.is_none() && !app.combine_showing();
-            if IconButton::new(IconId::new(HOME_ICON)).label(tl!("Home")).selected(home).show(ui).clicked() {
+            let shown = IconButton::new(IconId::new(HOME_ICON)).label(tl!("Home")).selected(home).show(ui);
+            if shown.clicked() {
                 app.active = None;
                 app.combine_tab.focused = false;
             }
+            window_drag_gap(ui, shown.response().rect);
         })
         .output;
     if out.close_requested {
         app.request_quit(&ctx);
+    }
+}
+
+/// The title bar's free space after Home moves the window, and a double click on it does what one on a system
+/// title bar does. The shell's move band does not cover an embedded window, so the app draws its own.
+fn window_drag_gap(ui: &mut egui::Ui, home: egui::Rect) {
+    let room = ui.max_rect().intersect(ui.clip_rect());
+    let mut gap = egui::Rect::from_x_y_ranges(room.x_range(), home.y_range());
+    if ui.layout().prefer_right_to_left() {
+        gap.max.x = gap.right().min(home.left() - ui.spacing().item_spacing.x);
+    } else {
+        gap.min.x = gap.left().max(home.right() + ui.spacing().item_spacing.x);
+    }
+    if !gap.is_positive() {
+        return;
+    }
+    let host = WindowHost::of(ui.ctx());
+    let frame = host.frame();
+    // An integrated (Windows, Linux) or inset (macOS) title bar is the app's own, so its free space is the app's.
+    if matches!(frame, Frame::Integrated(_) | Frame::Inset(_)) {
+        let handle = ui.interact(gap, ui.scope_id().with("title-bar-window-drag"), egui::Sense::click_and_drag());
+        let viewport = host.current();
+        if handle.double_clicked() {
+            // The same as a double click on a system title bar: on macOS it follows the system setting.
+            let shell = windows::shell_of(ui.ctx(), viewport);
+            if let Some(action) = windows::double_click_action(&frame, shell.double_click, shell.window.state == WindowState::Maximized) {
+                host.act(viewport, action);
+            }
+        } else if handle.drag_started_by(egui::PointerButton::Primary) {
+            host.act(viewport, WindowAction::StartMove);
+        }
     }
 }
 

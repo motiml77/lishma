@@ -467,7 +467,7 @@ fn row_unlock_is_on_a_locked_files_menu_only() {
 fn row_expand_and_collapse() {
     let mut h = grid_of(
         vec![("a.pdf", fixture(1)), ("b.pdf", fixture(3)), ("c.pdf", fixture(2)), ("secret.pdf", protected("pw", "owner"))],
-        vec2(1400.0, 900.0),
+        vec2(1400.0, 900.0 + crate::support::DOCUMENTS_ROW),
     );
     assert!(disabled(&h, "Collapse all"), "nothing to collapse yet");
     h.get_by_label("Expand all").click();

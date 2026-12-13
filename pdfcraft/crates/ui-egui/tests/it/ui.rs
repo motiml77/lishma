@@ -1069,9 +1069,10 @@ fn tabs_shrink_to_fit_then_arrows_step_through_them_and_open_stays_in_sight() {
             app.open_bytes(&egui::Context::default(), &name(i), None, FIXTURE.to_vec()).unwrap();
         }
     });
+    // The tabs have the window's width: their row is under the mode bar, apart from the title bar's buttons.
+    let width = h.ctx.content_rect().right();
     let open = h.get_by_label("Open…").rect();
-    let discord = h.get_by_label("Discord").rect();
-    assert!(open.right() <= discord.left(), "Open {open:?} must not run under Discord {discord:?}");
+    assert!(open.right() <= width, "Open {open:?} stays inside the window ({width})");
     let mut previous_right = f32::MIN;
     for i in 0..5 {
         let tab = h.get_by_role_and_label(egui::accesskit::Role::Tab, &name(i)).rect();
@@ -1079,22 +1080,21 @@ fn tabs_shrink_to_fit_then_arrows_step_through_them_and_open_stays_in_sight() {
         assert!(tab.right() <= open.left() + 0.5, "every tab fits before Open: {i} at {tab:?}, Open at {open:?}");
         previous_right = tab.right();
     }
-    // Seven and twenty tabs: Open stays in sight left of Discord.
+    // Seven and twenty tabs: Open stays in sight.
     for i in 5..7 {
         let ctx_h = h.ctx.clone();
         h.state_mut().open_bytes(&ctx_h, &name(i), None, FIXTURE.to_vec()).unwrap();
     }
     h.run_steps(6);
-    let (open, discord) = (h.get_by_label("Open…").rect(), h.get_by_label("Discord").rect());
-    assert!(open.right() <= discord.left(), "Open {open:?} stays left of Discord {discord:?} with seven tabs");
+    let open = h.get_by_label("Open…").rect();
+    assert!(open.right() <= width, "Open {open:?} stays inside the window with seven tabs");
     for i in 0..13 {
         let ctx_h = h.ctx.clone();
         h.state_mut().open_bytes(&ctx_h, &format!("more-{i:02}.pdf"), None, FIXTURE.to_vec()).unwrap();
     }
     h.run_steps(4);
     let open = h.get_by_label("Open…").rect();
-    let discord = h.get_by_label("Discord").rect();
-    assert!(open.left() > 0.0 && open.right() <= discord.left(), "Open {open:?} stays in sight left of Discord {discord:?}");
+    assert!(open.left() > 0.0 && open.right() <= width, "Open {open:?} stays in sight");
 }
 
 #[test]
@@ -2390,7 +2390,7 @@ fn page_rail_value_is_centred_and_page_size_hint_fits() {
 fn short_window_rail_buttons_scroll_clear_of_page_navigation() {
     // The rail starts on the right; the dock button moves it to the left.
     for on_left in [false, true] {
-        let (width, height) = (1000.0, 560.0);
+        let (width, height) = (1000.0, 560.0 + crate::support::DOCUMENTS_ROW);
         let mut h = Harness::builder().with_size(egui::vec2(width, height)).build_eframe(move |cc| {
             crate::support::install_runtime(&cc.egui_ctx);
             {

@@ -25,6 +25,10 @@ use std::path::PathBuf;
 pub mod fixtures;
 pub mod input;
 
+/// What the open documents' row, under the mode bar, takes from the height of the page area. A window a test sized
+/// before the row existed adds it, so the pages keep the room the test was written for.
+pub const DOCUMENTS_ROW: f32 = 42.0;
+
 /// Numeric fields follow the formatting region even when the interface language is English.
 pub fn typed_decimal(value: f64, places: usize) -> String {
     craft_i18n::Format::new(&craft_i18n::Region::system(), craft_i18n::Digits::Locale).number_ungrouped(value, places)
