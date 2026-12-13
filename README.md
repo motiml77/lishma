@@ -42,3 +42,7 @@ final/
 - **חנות → עלונים:** הקבוע `NEWSLETTER_SITE_URL` בראש `store/index.html`.
 - **עלונים → חנות:** ה-`href` של כפתור "חנות הספרים" ב-`index.html`.
 - **שליחת עלון לרשימה:** `EMAIL_WORKER_URL` ב-`index.html` (Cloudflare Worker קיים).
+
+## PdfCraft
+התיקייה `pdfcraft/` מכילה את קוד המקור של PdfCraft (עורך PDF ב-Rust) שעליו עובדים בריפו הזה.
+היא לא חלק מהאתר ואינה נפרסת ל-Vercel (חסומה ב-`.vercelignore`). פרטים: `pdfcraft/UPSTREAM.md`.
