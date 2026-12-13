@@ -3,3 +3,7 @@ migration/
 
 # PdfCraft (קוד מקור Rust) — לא חלק מהאתר
 pdfcraft/
+
+# Build inputs of PdfCraft (fonts and translations), not part of the site
+craft-fonts/
+craft-i18n/
