@@ -7,7 +7,7 @@ use pdfcraft_ui_egui::PdfCraftApp;
 fn main() -> Result<(), String> {
     let mut args = std::env::args().skip(1);
     let out = args.next().ok_or("usage: shot_tabs <out.png> [file.pdf …] [--option value …]")?;
-    let (mut files, mut opts) = (Vec::new(), Vec::new());
+    let (mut files, mut opts, mut clicks) = (Vec::new(), Vec::new(), Vec::new());
     let (mut size, mut scale) = (egui::vec2(1440.0, 900.0), 2.0f32);
     while let Some(a) = args.next() {
         match a.strip_prefix("--") {
@@ -17,14 +17,22 @@ fn main() -> Result<(), String> {
                 size = egui::vec2(w.parse().map_err(|_| "bad width")?, h.parse().map_err(|_| "bad height")?);
             }
             Some("scale") => scale = args.next().and_then(|v| v.parse().ok()).ok_or("bad --scale")?,
+            // `--click label`: once the documents are drawn, click the widget with this label (repeatable, in order).
+            Some("click") => clicks.push(args.next().unwrap_or_default()),
             Some(k) => opts.push((k.to_string(), args.next().unwrap_or_default())),
             None => files.push(a),
         }
     }
+    // The interface fonts of the language asked for, as the desktop app installs them at start.
+    let lang = opts
+        .iter()
+        .rev()
+        .find(|(k, _)| k == "language")
+        .map_or(pdfcraft_ui_egui::i18n::Lang::EN, |(_, v)| pdfcraft_ui_egui::i18n::Lang::from_pref(v));
     let mut harness = Harness::builder().with_size(size).with_pixels_per_point(scale).build_eframe(move |cc| {
         // The framework runtime drives every frame; the app panics on its first pass without it.
         let spec = craft::ui::InstallSpec::new(craft::host::target::ShellInfo::default(), std::sync::Arc::new(craft::window::system::NoWindows));
-        if let Err(e) = craft::ui::shell::embed::install(&cc.egui_ctx, spec, &pdfcraft_ui_egui::fonts::ui_fonts(pdfcraft_ui_egui::i18n::Lang::EN)) {
+        if let Err(e) = craft::ui::shell::embed::install(&cc.egui_ctx, spec, &pdfcraft_ui_egui::fonts::ui_fonts(lang)) {
             eprintln!("shot: the runtime could not be installed: {e}");
             std::process::exit(1);
         }
@@ -43,6 +51,26 @@ fn main() -> Result<(), String> {
         }
         app
     });
+    settle(&mut harness);
+    for label in &clicks {
+        match harness.query_by_label(label) {
+            Some(node) => node.click(),
+            None => eprintln!("shot: --click {label}: no widget has this label"),
+        }
+        settle(&mut harness);
+    }
+    let image = harness.render()?;
+    let (w, h) = (image.width(), image.height());
+    let out_img = craft_image_codecs::Image::from_u8(w, h, craft_image_codecs::ChannelLayout::Rgba, image.into_raw()).map_err(|e| e.to_string())?;
+    let encoded = craft_image_codecs::encode(&out_img, craft_image_codecs::Format::Png, &craft_image_codecs::EncodeOptions::default())
+        .map_err(|e| e.to_string())?;
+    std::fs::write(&out, encoded).map_err(|e| e.to_string())?;
+    eprintln!("shot: wrote {out} ({w}x{h})");
+    Ok(())
+}
+
+/// Runs frames until the pages are drawn (at most 20 seconds).
+fn settle(harness: &mut Harness<'_, PdfCraftApp>) {
     let start = Instant::now();
     harness.run_steps(4);
     while start.elapsed() < Duration::from_secs(20) {
@@ -55,12 +83,4 @@ fn main() -> Result<(), String> {
         }
         std::thread::sleep(Duration::from_millis(30));
     }
-    let image = harness.render()?;
-    let (w, h) = (image.width(), image.height());
-    let out_img = craft_image_codecs::Image::from_u8(w, h, craft_image_codecs::ChannelLayout::Rgba, image.into_raw()).map_err(|e| e.to_string())?;
-    let encoded = craft_image_codecs::encode(&out_img, craft_image_codecs::Format::Png, &craft_image_codecs::EncodeOptions::default())
-        .map_err(|e| e.to_string())?;
-    std::fs::write(&out, encoded).map_err(|e| e.to_string())?;
-    eprintln!("shot: wrote {out} ({w}x{h})");
-    Ok(())
 }
