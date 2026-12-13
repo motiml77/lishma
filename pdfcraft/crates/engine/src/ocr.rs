@@ -144,6 +144,9 @@ pub struct OcrSettings {
     /// Preprocessing: clear table borders, form rules and underlines from the image the engines read (on by default:
     /// the lines hide the text between them from the engines, and the page itself is not changed).
     pub remove_lines: bool,
+    /// Hebrew: keep the vowel points (nikud) the engine reads. Off by default: the points come back only in part, and
+    /// a search, typed without points, finds the words without them.
+    pub keep_points: bool,
     /// What to produce (searchable text layer, or a new editable document).
     pub output_mode: OutputMode,
     /// Restrict recognition to this rectangle of the rendered page image, in pixels
@@ -212,6 +215,7 @@ impl Default for OcrSettings {
             denoise: false,
             binarize: false,
             remove_lines: true,
+            keep_points: false,
             output_mode: OutputMode::default(),
             region: None,
             low_confidence_threshold: 60.0,
@@ -551,7 +555,12 @@ pub fn recognizers(settings: &OcrSettings) -> Result<Recognizers, String> {
     // A language the built-in models do not read is Tesseract's alone, whichever engine was chosen: the built-in
     // models would write Latin letters over it, as a primary or as a merge partner.
     if !pdfcraft_ocr::built_in_reads(&settings.language) {
-        let primary = tesseract_engine(configured.as_deref()).ok_or_else(language_needs_tesseract)?;
+        let tesseract = tesseract_engine(configured.as_deref()).ok_or_else(language_needs_tesseract)?;
+        // Hebrew reads in two passes (Hebrew, then Hebrew and English) merged word by word, its words tidied.
+        let primary = match pdfcraft_ocr::hebrew::second_pass(&settings.language) {
+            Some(second) => Arc::new(pdfcraft_ocr::hebrew::TwoPass::new(tesseract, second, settings.keep_points)) as Arc<dyn Recognizer>,
+            None => tesseract,
+        };
         return Ok(Recognizers { primary, secondary: None });
     }
     let tesseract =

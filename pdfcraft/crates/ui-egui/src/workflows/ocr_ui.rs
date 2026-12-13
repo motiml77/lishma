@@ -52,6 +52,8 @@ pub struct OcrDraft {
     pub binarize: bool,
     /// Clear table borders and rules from the image the engines read (on by default).
     pub remove_lines: bool,
+    /// Hebrew: keep the vowel points the engine reads (off by default).
+    pub keep_points: bool,
     /// What Accept produces.
     pub output_mode: OutputMode,
     /// Batch: leave files that already contain text alone.
@@ -81,6 +83,7 @@ impl Default for OcrDraft {
             denoise: false,
             binarize: false,
             remove_lines: true,
+            keep_points: false,
             output_mode: OutputMode::default(),
             skip_text_files: false,
             skip_text_pages: true,
@@ -103,6 +106,7 @@ impl OcrDraft {
             denoise: self.denoise,
             binarize: self.binarize,
             remove_lines: self.remove_lines,
+            keep_points: self.keep_points,
             output_mode: self.output_mode,
             skip_text_files: self.skip_text_files,
             skip_text_pages: self.skip_text_pages && !self.text_pages,
@@ -136,6 +140,7 @@ impl OcrDraft {
             ("denoise", &mut self.denoise),
             ("binarize", &mut self.binarize),
             ("remove_lines", &mut self.remove_lines),
+            ("keep_points", &mut self.keep_points),
         ] {
             if let Some(on) = v[key].as_bool() {
                 *flag = on;
@@ -165,6 +170,7 @@ impl OcrDraft {
             "denoise": self.denoise,
             "binarize": self.binarize,
             "remove_lines": self.remove_lines,
+            "keep_points": self.keep_points,
             "skip_text_files": self.skip_text_files,
             "skip_text_pages": self.skip_text_pages,
             "force_ocr": self.force_ocr,
@@ -299,6 +305,7 @@ fn fields_from(d: &OcrDraft, count: usize) -> DialogFields {
     f.set("denoise", d.denoise);
     f.set("binarize", d.binarize);
     f.set("remove_lines", d.remove_lines);
+    f.set("keep_points", d.keep_points);
     f.set("skip_text_pages", d.skip_text_pages);
     f.set("skip_text_files", d.skip_text_files);
     f.set("force_ocr", d.force_ocr);
@@ -344,6 +351,7 @@ fn draft_from(d: &mut OcrDraft, fields: &DialogFields, count: usize) {
         ("denoise", &mut d.denoise),
         ("binarize", &mut d.binarize),
         ("remove_lines", &mut d.remove_lines),
+        ("keep_points", &mut d.keep_points),
         ("skip_text_pages", &mut d.skip_text_pages),
         ("skip_text_files", &mut d.skip_text_files),
         ("force_ocr", &mut d.force_ocr),
@@ -437,6 +445,11 @@ fn recognize_dialog(fields: &mut DialogFields, count: usize, current: usize) -> 
             Some(tl!(
                 "Table borders and underlines are cleared from the image that is read, so the text between them is found; the page is not changed"
             )),
+        ),
+        flag(
+            "keep_points",
+            tl!("Keep Hebrew vowel points (nikud)"),
+            Some(tl!("Off: the points are left out of the recognized text, so a search typed without them finds the words")),
         ),
         Param::section(tl!("Skip")),
         flag(

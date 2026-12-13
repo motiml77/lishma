@@ -25,6 +25,7 @@ pub mod addon_manifest;
 pub mod addons;
 pub mod confidence;
 pub mod direction;
+pub mod hebrew;
 pub mod merge;
 mod ocrs;
 mod pitch;

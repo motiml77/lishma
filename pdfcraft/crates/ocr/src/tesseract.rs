@@ -43,6 +43,8 @@ pub const LANGUAGE_CODES: &[(&str, &str)] = &[
     ("ar", "ara"),
     ("nl", "nld"),
     ("he", "heb"),
+    // Hebrew's second pass ([`crate::hebrew::SECOND_PASS`]): Hebrew and English read together.
+    ("he+en", "heb+eng"),
 ];
 
 /// English names for [`LANGUAGE_CODES`] (dropdowns show code + name).
@@ -60,6 +62,7 @@ pub const LANGUAGE_NAMES: &[(&str, &str)] = &[
     ("ar", "Arabic"),
     ("nl", "Dutch"),
     ("he", "Hebrew"),
+    ("he+en", "Hebrew and English"),
 ];
 
 /// Map a settings language code to a Tesseract one: trimmed, case-insensitive, allow-listed;
@@ -186,6 +189,12 @@ fn tsv_row(row: &str) -> Option<TsvRow<'_>> {
     Some(TsvRow { level: c[0], block, par, line, left, top, width, height, conf, text: c[11] })
 }
 
+/// The invisible bidirectional marks (LRM, RLM, ALM, the embeddings, overrides and isolates), which only steer
+/// how text is shown.
+fn is_direction_mark(c: char) -> bool {
+    matches!(c, '\u{200E}' | '\u{200F}' | '\u{061C}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}')
+}
+
 /// Parse `tesseract … tsv` output into lines of words. Rows with confidence −1 are the
 /// structural header rows and never become words; consecutive word rows that share their
 /// (block, paragraph, line) form one [`Line`], in output (reading) order. Confidence clamps
@@ -202,7 +211,10 @@ fn parse_tsv_bounded(tsv: &str) -> (Vec<Line>, bool) {
     let mut words = 0usize;
     for row in tsv.lines() {
         let Some(r) = tsv_row(row) else { continue };
-        if r.level != "5" || r.conf < 0.0 || r.text.trim().is_empty() {
+        // Tesseract marks the direction of a Latin word inside right-to-left text with an invisible mark (U+200F):
+        // the mark is not part of the word, and a search for the word would miss it.
+        let text: String = r.text.chars().filter(|c| !is_direction_mark(*c)).collect();
+        if r.level != "5" || r.conf < 0.0 || text.trim().is_empty() {
             continue;
         }
         if words >= MAX_WORDS {
@@ -213,7 +225,7 @@ fn parse_tsv_bounded(tsv: &str) -> (Vec<Line>, bool) {
             lines.push(Line::default());
             key = Some(this);
         }
-        let word = Word::new(r.text, [r.left, r.top, r.left + r.width, r.top + r.height], "tesseract").with_confidence(r.conf.clamp(0.0, 100.0));
+        let word = Word::new(text, [r.left, r.top, r.left + r.width, r.top + r.height], "tesseract").with_confidence(r.conf.clamp(0.0, 100.0));
         if let Some(last) = lines.last_mut() {
             last.words.push(word);
             words += 1;
@@ -1063,5 +1075,16 @@ mod process_tests {
         assert!(matches!(err, OcrError::OutputTooLarge(_)), "{err}");
         assert!(started.elapsed() < Duration::from_secs(30), "killed at the cap, not at the timeout");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The invisible direction marks Tesseract puts after Latin words in Hebrew text are not kept in the words.
+    #[test]
+    fn tsv_words_lose_invisible_direction_marks() {
+        let tsv = "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n\
+                   5\t1\t1\t1\t1\t1\t10\t10\t40\t12\t90\tPDF\u{200f}\n\
+                   5\t1\t1\t1\t1\t2\t60\t10\t40\t12\t90\tעם\n\
+                   5\t1\t1\t1\t1\t3\t110\t10\t5\t12\t90\t\u{200f}\n";
+        let words: Vec<String> = parse_tsv(tsv).into_iter().flat_map(|l| l.words).map(|w| w.text).collect();
+        assert_eq!(words, ["PDF", "עם"], "a word that was only a mark is no word");
     }
 }
