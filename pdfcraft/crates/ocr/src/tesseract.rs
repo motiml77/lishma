@@ -42,6 +42,7 @@ pub const LANGUAGE_CODES: &[(&str, &str)] = &[
     ("ko", "kor"),
     ("ar", "ara"),
     ("nl", "nld"),
+    ("he", "heb"),
 ];
 
 /// English names for [`LANGUAGE_CODES`] (dropdowns show code + name).
@@ -58,6 +59,7 @@ pub const LANGUAGE_NAMES: &[(&str, &str)] = &[
     ("ko", "Korean"),
     ("ar", "Arabic"),
     ("nl", "Dutch"),
+    ("he", "Hebrew"),
 ];
 
 /// Map a settings language code to a Tesseract one: trimmed, case-insensitive, allow-listed;
@@ -476,6 +478,11 @@ impl Recognizer for TesseractCli {
     /// Write the page as a PNG and read it back as TSV.
     fn recognize(&self, image: &OcrImage, options: &RecognizeOptions) -> Result<Vec<Line>, OcrError> {
         let lang = language_code(&options.language);
+        // Name the missing language data here: the program's own failure does not say which language was asked for.
+        let installed = self.languages();
+        if !installed.is_empty() && !installed.iter().any(|(code, _)| code == lang) {
+            return Err(OcrError::Recognize(format!("tesseract has no language data for {lang:?}; install its {lang} language data")));
+        }
         let png = encode_png(image)?;
         let dir = TempDir::create()?;
         let png_path = dir.path.join("page.png");

@@ -27,16 +27,30 @@ pub mod confidence;
 pub mod merge;
 mod ocrs;
 mod pitch;
+pub mod direction;
 pub mod preprocess;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod tesseract;
 mod tiles;
 
+pub use direction::{reads_right_to_left, visual_chars};
 pub use confidence::{ConfidenceBand, band_for, is_suspect, low_confidence};
 pub use merge::{MergeStrategy, StrategyOutcome, mean_confidence, recognize_with_strategy, rover_merge};
 pub use ocrs::{
-    ALPHABET, DETECTION_MODEL, DETECTION_MODEL_SHA256, LANGUAGES, Models, Ocr, OcrsRecognizer, RECOGNITION_MODEL, RECOGNITION_MODEL_SHA256,
+    ALPHABET, BUILT_IN_LANGUAGES, DETECTION_MODEL, DETECTION_MODEL_SHA256, Models, Ocr, OcrsRecognizer, RECOGNITION_MODEL,
+    RECOGNITION_MODEL_SHA256,
 };
+
+/// The document languages on offer (ISO 639-1 code, English name): those the built-in models read
+/// ([`BUILT_IN_LANGUAGES`]), then those only the tesseract engine reads, with its language data installed.
+pub const LANGUAGES: &[(&str, &str)] = &[("en", "English"), ("he", "Hebrew")];
+
+/// Whether the built-in models read `language` (a code from [`LANGUAGES`]). A language they do not read is the
+/// tesseract engine's alone: the built-in models would write Latin letters over it.
+pub fn built_in_reads(language: &str) -> bool {
+    let code = language.trim().to_ascii_lowercase();
+    BUILT_IN_LANGUAGES.iter().any(|(c, _)| *c == code)
+}
 
 pub use pdfcraft_fonts::TextPlan;
 pub use pdfcraft_fonts::helvetica_width;

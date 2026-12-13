@@ -544,6 +544,12 @@ pub fn recognizers(settings: &OcrSettings) -> Result<Recognizers, String> {
     // names its engines never starts it: only Tesseract and Automatic read anything from it,
     // so an ocrs-only job pays no process and no wait.
     let configured = configured_tesseract(settings);
+    // A language the built-in models do not read is Tesseract's alone, whichever engine was chosen: the built-in
+    // models would write Latin letters over it, as a primary or as a merge partner.
+    if !pdfcraft_ocr::built_in_reads(&settings.language) {
+        let primary = tesseract_engine(configured.as_deref()).ok_or_else(language_needs_tesseract)?;
+        return Ok(Recognizers { primary, secondary: None });
+    }
     let tesseract =
         if matches!(settings.engine, EngineChoice::Tesseract | EngineChoice::Auto) { tesseract_engine(configured.as_deref()) } else { None };
     let mut slot = ENGINES.lock().unwrap_or_else(|e| e.into_inner());
@@ -574,6 +580,18 @@ fn tesseract_unavailable() -> String {
 #[cfg(target_arch = "wasm32")]
 fn tesseract_unavailable() -> String {
     "the tesseract engine is not available in the web build".into()
+}
+
+/// Why a language only Tesseract reads cannot be read, named for the user.
+#[cfg(not(target_arch = "wasm32"))]
+fn language_needs_tesseract() -> String {
+    "the built-in engine does not read this language, and the tesseract program was not found (install it with this language's data, or add it to the PATH)".into()
+}
+
+/// Why a language only Tesseract reads cannot be read, named for the user (the web build has no processes).
+#[cfg(target_arch = "wasm32")]
+fn language_needs_tesseract() -> String {
+    "the built-in engine does not read this language, and the tesseract engine is not available in the web build".into()
 }
 
 /// Why the ocrs engine cannot run, in the end-user wording the UI catalogs translate (the

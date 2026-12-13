@@ -123,7 +123,8 @@ pub(crate) fn add_text(doc: &mut Document, page: usize, words: &[PlacedWord]) ->
                 w.origin[1] + at * w.across[1] + 0.2 * w.up[1]
             ));
         };
-        for (i, ch) in w.text.chars().enumerate() {
+        // Each character goes where its ink is: a word read right to left is drawn from its right end.
+        for (i, ch) in pdfcraft_ocr::visual_chars(&w.text).into_iter().enumerate() {
             let Some(&(font, code)) = codes.get(&ch) else { continue };
             if let Some(previous) = font_index
                 && previous != font
