@@ -1363,3 +1363,829 @@
 	Export As	ייצוא בשם
 	Batch…	עיבוד אצווה…
 	Navigator	נווט
+# Added in lishma: framework wording PdfCraft shows (panels, menus, controls, pages, print, dialogs, comment threads).
+	Choose a Folder	בחירת תיקייה
+	Choose	בחירה
+	Folder path	נתיב התיקייה
+	Files and folders	קבצים ותיקיות
+	File type	סוג קובץ
+	Reading the folder…	קורא את התיקייה…
+	No items to show.	אין פריטים להצגה.
+	This folder can't be read: {error}	לא ניתן לקרוא את התיקייה הזו: {error}
+	{name} wasn't found.	{name} לא נמצא.
+	Showing the first {count} items.	מוצגים {count} הפריטים הראשונים.
+	“{name}” already exists. Replace it?	„{name}” כבר קיים. להחליף אותו?
+	No file dialog can open: {cause}. Install xdg-desktop-portal with a backend (xdg-desktop-portal-gtk, -kde or -gnome) and libdbus, or zenity. Meanwhile, drop a file onto the window or paste a copied image.	אין חלון קבצים שיכול להיפתח: {cause}. יש להתקין את xdg-desktop-portal עם רכיב תומך (xdg-desktop-portal-gtk, -kde או -gnome) ואת libdbus, או את zenity. בינתיים אפשר לגרור קובץ אל החלון או להדביק תמונה שהועתקה.
+	The file was not found.	הקובץ לא נמצא.
+	Main menu	התפריט הראשי
+	{title} settings	הגדרות {title}
+	{app} Help	עזרה של {app}
+	Check for Updates…	בדיקת עדכונים…
+	System Info…	פרטי המערכת…
+	Import keyboard shortcuts?	לייבא קיצורי מקלדת?
+	{app} found your keyboard shortcut set {set} from another image editor on this computer: {n} of its shortcuts differ from {app}'s. Import it?	{app} מצא במחשב הזה את ערכת קיצורי המקלדת {set} מעורך תמונות אחר: {n} מהקיצורים שלה שונים מאלה של {app}. לייבא אותה?
+	Edit › Keyboard Shortcuts › Reset All to Defaults undoes an import.	עריכה › קיצורי מקלדת › איפוס הכול לברירת המחדל מבטל ייבוא.
+	Don't Import	לא לייבא
+	Keyboard shortcuts imported	קיצורי המקלדת יובאו
+	Your keyboard shortcut set {set} is in use here: {n} shortcuts differ from the defaults. Edit › Keyboard Shortcuts shows them; Reset All to Defaults undoes this.	ערכת קיצורי המקלדת שלך {set} בשימוש כאן: {n} קיצורים שונים מברירת המחדל. עריכה › קיצורי מקלדת מציג אותם; איפוס הכול לברירת המחדל מבטל זאת.
+	The keyboard shortcut set was not imported: {error}	ערכת קיצורי המקלדת לא יובאה: {error}
+	Sync with System	סנכרון עם המערכת
+	Next Mode	המצב הבא
+	Unreadable	לא קריא
+	Changed	שונה
+	New Set…	ערכה חדשה…
+	Revert Set	שחזור הערכה
+	Summarize…	סיכום…
+	Reset All…	איפוס הכול…
+	Restore every default shortcut in this set?	לשחזר את כל קיצורי ברירת המחדל בערכה הזו?
+	Reset All	איפוס הכול
+	Filter:	סינון:
+	Search:	חיפוש:
+	Search by key	חיפוש לפי מקש
+	All Commands	כל הפקודות
+	{menu} Menu	תפריט {menu}
+	{panel} Panel	חלונית {panel}
+	Fixed Keys	מקשים קבועים
+	With Shortcut	עם קיצור
+	Conflicts	התנגשויות
+	(cycles)	(מחזורי)
+	{label} (cycles)	{label} (מחזורי)
+	Shares a shortcut with another command	חולק קיצור עם פקודה אחרת
+	{label} (Changed)	{label} (שונה)
+	Detail pane size	גודל חלונית הפרטים
+	Select a command to see and change its shortcuts	יש לבחור פקודה כדי לראות ולשנות את הקיצורים שלה
+	{chord} (Default)	{chord} (ברירת מחדל)
+	{chord} ({scope})	{chord} ({scope})
+	{label} ({scope})	{label} ({scope})
+	Current shortcuts:	קיצורים נוכחיים:
+	New shortcut:	קיצור חדש:
+	New shortcut: {chord}	קיצור חדש: {chord}
+	press keys	יש להקיש מקשים
+	{chord} (press again for a double press)	{chord} (הקשה נוספת ללחיצה כפולה)
+	Type…	הקלדה…
+	Context:	הקשר:
+	Default: {chord}	ברירת מחדל: {chord}
+	Currently assigned to:	מוקצה כרגע ל:
+	Not assigned	לא מוקצה
+	{label} ({scope}, both work)	{label} ({scope}, שניהם פועלים)
+	Add a shortcut to {label}	הוספת קיצור ל{label}
+	Remove {chord} from {label}	הסרת {chord} מ{label}
+	Restore the default for {label}	שחזור ברירת המחדל של {label}
+	{label}: {chord}	{label}: {chord}
+	{label}: press keys	{label}: יש להקיש מקשים
+	Now used by {label}	בשימוש עכשיו על ידי {label}
+	Categories:	קטגוריות:
+	Now used by {command}	בשימוש עכשיו על ידי {command}
+	Not used by any command	אינו בשימוש של אף פקודה
+	{label}: {chord} (Now used by {holder})	{label}: {chord} (בשימוש עכשיו על ידי {holder})
+	the shortcut has no key	לקיצור אין מקש
+	unknown modifier {key}	מקש שינוי לא ידוע {key}
+	modifier {key} given twice	מקש השינוי {key} צוין פעמיים
+	key sequences are not supported	רצפי מקשים אינם נתמכים
+	the scope name is not valid	שם ההקשר אינו תקין
+	Keyboard	מקלדת
+	Keyboard: US	מקלדת: US
+	Keyboard: US (macOS)	מקלדת: US (macOS)
+	Control	Control
+	Option	Option
+	Alt	Alt
+	Caps Lock	Caps Lock
+	Win	Win
+	Super	Super
+	Panel or context	חלונית או הקשר
+	Modifier on	מקש שינוי לחוץ
+	{chord}: {label}	{chord}: {label}
+	Click a key to see its shortcuts	יש ללחוץ על מקש כדי לראות את הקיצורים שלו
+	Key: {key}	מקש: {key}
+	Assign to Selected	הקצאה לנבחר
+	Assign {chord} to {label}	הקצאת {chord} ל{label}
+	Select a command first	יש לבחור פקודה תחילה
+	Nothing uses this key	שום דבר אינו משתמש במקש הזה
+	{chord} is used by {label}	{chord} בשימוש של {label}
+	{chord} was removed from {label}	{chord} הוסר מ{label}
+	Also used by {label}	בשימוש גם של {label}
+	{chord} is reserved by the system	{chord} שמור למערכת
+	A command can have at most {n} shortcuts	לפקודה יכולים להיות {n} קיצורים לכל היותר
+	The scope {scope} is unknown	ההקשר {scope} אינו ידוע
+	Too many shortcuts are assigned	הוקצו יותר מדי קיצורים
+	This command is unknown	הפקודה הזו אינה ידועה
+	Take It	לקחת אותו
+	Accept and Go to Conflict	אישור ומעבר להתנגשות
+	Keep Both	שמירת שניהם
+	Go to Conflict	מעבר להתנגשות
+	Undo Changes	ביטול השינויים
+	{key}: no command has this name	{key}: אין פקודה בשם הזה
+	{key}: “{text}” is not a shortcut ({error})	{key}: „{text}” אינו קיצור ({error})
+	{key}: {text} is reserved by the system	{key}: {text} שמור למערכת
+	{key}: the scope in “{text}” is unknown	{key}: ההקשר ב„{text}” אינו ידוע
+	{key}: listed more than once	{key}: מופיע יותר מפעם אחת
+	{key}: part of the entry was dropped	{key}: חלק מהרשומה הושמט
+	Set:	ערכה:
+	(modified)	(שונה)
+	{title}: {set}	{title}: {set}
+	Based on:	מבוסס על:
+	Current shortcuts	קיצורים נוכחיים
+	Save changes to “{set}”?	לשמור את השינויים ב„{set}”?
+	Delete the set “{set}”?	למחוק את הערכה „{set}”?
+	Keyboard Shortcuts (JSON)	קיצורי מקלדת (JSON)
+	The name is empty, too long or has control characters	השם ריק, ארוך מדי או מכיל תווי בקרה
+	A set with this name exists	כבר קיימת ערכה בשם הזה
+	The set was not found	הערכה לא נמצאה
+	Built-in sets cannot be changed	אי אפשר לשנות ערכות מובנות
+	There are too many sets	יש יותר מדי ערכות
+	This is not a shortcut set file	זה אינו קובץ ערכת קיצורים
+	This is not a craft-keymap file	זה אינו קובץ craft-keymap
+	This file is from a newer version (format {n})	הקובץ הזה מגרסה חדשה יותר (תבנית {n})
+	The file is too large	הקובץ גדול מדי
+	Import “{set}”	ייבוא „{set}”
+	Set name:	שם הערכה:
+	Cancel Import	ביטול הייבוא
+	line {n}	שורה {n}
+	Will change	ישתנה
+	Not matched	לא הותאם
+	Approximated	קורב
+	{title} ({n})	{title} ({n})
+	Suggestions ({n})	הצעות ({n})
+	numeric keypad key read as main key	מקש מקלדת נומרית נקרא כמקש ראשי
+	Matched without change	הותאם ללא שינוי
+	Command for {item}	פקודה עבור {item}
+	Choose a command…	בחירת פקודה…
+	no command has this name	אין פקודה בשם הזה
+	more than one command fits	יותר מפקודה אחת מתאימה
+	in a context that is not imported	בהקשר שאינו מיובא
+	only a command of the other kind fits (tool or menu command)	רק פקודה מהסוג האחר מתאימה (כלי או פקודת תפריט)
+	empty shortcut	קיצור ריק
+	the shortcut is too long	הקיצור ארוך מדי
+	unknown key {key}	מקש לא ידוע {key}
+	unsupported modifier {key}	מקש שינוי לא נתמך {key}
+	{label} keeps its shortcuts (matched by a panel menu name)	{label} שומר על הקיצורים שלו (הותאם לפי שם בתפריט חלונית)
+	Import as New Set	ייבוא כערכה חדשה
+	Imported	יובא
+	Imported as “{set}”	יובא בשם „{set}”
+	Taken from other commands	נלקח מפקודות אחרות
+	Not changed	לא שונה
+	taken by {label}	נלקח על ידי {label}
+	taken by a later entry	נלקח על ידי רשומה מאוחרת יותר
+	reserved by the system	שמור למערכת
+	the scope is unknown	ההקשר אינו ידוע
+	the set's shortcuts could not be added	לא ניתן היה להוסיף את קיצורי הערכה
+	the shortcuts could not be removed	לא ניתן היה להסיר את הקיצורים
+	Copy Report	העתקת הדוח
+	The file is larger than a keyboard shortcut set can be.	הקובץ גדול יותר ממה שערכת קיצורי מקלדת יכולה להיות.
+	The file is not a Photoshop keyboard shortcut set: {message}	הקובץ אינו ערכת קיצורי מקלדת של Photoshop: {message}
+	This saved text is not a shortcut and is not used.	הטקסט השמור הזה אינו קיצור ואינו בשימוש.
+@plural	{n} shortcut is assigned more than once|{n} shortcuts are assigned more than once	{n} קיצורים מוקצים יותר מפעם אחת|{n} קיצורים מוקצים יותר מפעם אחת|{n} קיצורים מוקצים יותר מפעם אחת
+@plural	{n} shortcut also works in another scope|{n} shortcuts also work in another scope	{n} קיצורים פועלים גם בהקשר אחר|{n} קיצורים פועלים גם בהקשר אחר|{n} קיצורים פועלים גם בהקשר אחר
+@plural	{n} saved shortcut could not be used|{n} saved shortcuts could not be used	{n} קיצורים שמורים לא היו שמישים|{n} קיצורים שמורים לא היו שמישים|{n} קיצורים שמורים לא היו שמישים
+@plural	{n} entry was ignored: too many commands|{n} entries were ignored: too many commands	{n} רשומות לא נלקחו בחשבון: יותר מדי פקודות|{n} רשומות לא נלקחו בחשבון: יותר מדי פקודות|{n} רשומות לא נלקחו בחשבון: יותר מדי פקודות
+@plural	{n} command will change|{n} commands will change	{n} פקודות ישתנו|{n} פקודות ישתנו|{n} פקודות ישתנו
+@plural	{n} item not matched|{n} items not matched	{n} פריטים לא הותאמו|{n} פריטים לא הותאמו|{n} פריטים לא הותאמו
+@plural	{n} item without a shortcut|{n} items without a shortcut	{n} פריטים ללא קיצור|{n} פריטים ללא קיצור|{n} פריטים ללא קיצור
+@plural	{n} item could not be read|{n} items could not be read	{n} פריטים לא היו קריאים|{n} פריטים לא היו קריאים|{n} פריטים לא היו קריאים
+@plural	{n} key read approximately|{n} keys read approximately	{n} מקשים נקראו בקירוב|{n} מקשים נקראו בקירוב|{n} מקשים נקראו בקירוב
+@plural	{n} entry cut at a limit|{n} entries cut at a limit	{n} רשומות נחתכו במגבלה|{n} רשומות נחתכו במגבלה|{n} רשומות נחתכו במגבלה
+@plural	{n} command changed|{n} commands changed	{n} פקודות שונו|{n} פקודות שונו|{n} פקודות שונו
+	Column {n} width	רוחב עמודה {n}
+	Column {letter}	עמודה {letter}
+	{value}%	{value}%
+	Top Border	גבול עליון
+	Bottom Border	גבול תחתון
+	Left Border	גבול שמאלי
+	Right Border	גבול ימני
+	Inside Horizontal Border	גבול אופקי פנימי
+	Between	בין
+	Inside Vertical Border	גבול אנכי פנימי
+	All Borders	כל הגבולות
+	No Border	ללא גבול
+	Outside Borders	גבולות חיצוניים
+	Inside Borders	גבולות פנימיים
+	Header	כותרת עליונה
+	Footer	כותרת תחתונה
+	First Page Header	כותרת עליונה של העמוד הראשון
+	Even Page Header	כותרת עליונה של עמוד זוגי
+	Odd Page Header	כותרת עליונה של עמוד אי־זוגי
+	Visibility {row}	נראות {row}
+	Lock {row}	נעילת {row}
+	New Artboard	משטח עבודה חדש
+	Duplicate Artboard	שכפול משטח העבודה
+	Delete Artboard	מחיקת משטח העבודה
+	Artboard Options	אפשרויות משטח העבודה
+	Visible	גלוי
+	Left Margin	שוליים שמאליים
+	Right Margin	שוליים ימניים
+	Top Margin	שוליים עליונים
+	Bottom Margin	שוליים תחתונים
+	Header Margin	שולי הכותרת העליונה
+	Footer Margin	שולי הכותרת התחתונה
+	Table Row Border	גבול שורת טבלה
+	{name} vertical	{name} אנכי
+	{name} margins	שולי {name}
+	Preview unavailable	התצוגה המקדימה אינה זמינה
+	Page to the Left	העמוד שמשמאל
+	Page to the Right	העמוד שמימין
+	Row Height	גובה שורה
+	At Least	לפחות
+	Exactly	בדיוק
+	Column Width	רוחב עמודה
+	Distribute Rows Evenly	פיזור שורות באופן שווה
+	Equal fixed heights for the selected rows; cell text may become overset.	גבהים קבועים שווים לשורות שנבחרו; טקסט התאים עלול לחרוג.
+	Cell Text	טקסט התא
+	Unmerge	ביטול מיזוג
+	Insert Row	הוספת שורה
+	Insert Column	הוספת עמודה
+	Delete Row	מחיקת שורה
+	Delete Column	מחיקת עמודה
+	Direction	כיוון
+	Left to Right	משמאל לימין
+	Right to Left	מימין לשמאל
+	Alternating Row Fills	מילוי שורות לסירוגין
+	Repeat Header Rows	חזרה על שורות הכותרת
+	Header Rows	שורות כותרת
+	Footer Rows	שורות תחתונות
+	"{page}" is not a page number or label	„{page}” אינו מספר עמוד או תווית עמוד
+	Too many pages	יותר מדי עמודים
+	Page range	טווח עמודים
+	Current page ({page})	העמוד הנוכחי ({page})
+	of {count}	מתוך {count}
+	Previous Screen	המסך הקודם
+	Next Screen	המסך הבא
+	{n} / {m}	{n} / {m}
+	Page Setup	הגדרת עמוד
+	Document Setup	הגדרת מסמך
+	Inside	פנימי
+	Outside	חיצוני
+	Mirror margins	שוליים משוקפים
+	Facing Pages	עמודים נגדיים
+	Number of Pages	מספר עמודים
+	More Paper Sizes…	גדלי נייר נוספים…
+	Vertical alignment	יישור אנכי
+	Justified	מיושר לשני הצדדים
+	Headers and footers	כותרות עליונות ותחתונות
+	Different Odd & Even Pages	שונה בעמודים זוגיים ואי־זוגיים
+	Different First Page	שונה בעמוד הראשון
+	Section direction	כיוון המקטע
+	Left-to-right	משמאל לימין
+	Right-to-left	מימין לשמאל
+	Document Grid	רשת המסמך
+	No grid	ללא רשת
+	Lines only	שורות בלבד
+	Lines and characters	שורות ותווים
+	Text snaps to characters	הטקסט נצמד לתווים
+	Characters per line	תווים בשורה
+	Lines per page	שורות בעמוד
+	The margins don't fit on a page this size; make the margins smaller first.	השוליים אינם נכנסים בעמוד בגודל הזה; יש להקטין קודם את השוליים.
+	{name}  {size} all	{name}  {size} הכול
+	Custom Margins…	שוליים מותאמים אישית…
+	{width} × {height}	{width} × {height}
+	Executive	Executive
+	B4 (JIS)	B4 (JIS)
+	B5 (JIS)	B5 (JIS)
+	Statement	Statement
+	Envelope #10	מעטפה #10
+	A0	A0
+	A1	A1
+	A2	A2
+	A6	A6
+	B5	B5
+	Letter - Half	חצי Letter
+	Legal - Half	חצי Legal
+	US Business Card	כרטיס ביקור אמריקאי
+	Narrow	צרים
+	Moderate	בינוניים
+	Mirrored	משוקפים
+	Office 2003 Default	ברירת המחדל של Office 2003
+	{rows} × {columns}	{rows} × {columns}
+	Has animations	יש הנפשות
+	New Slide	שקופית חדשה
+	Pasteboard	משטח הרקע
+	Scroll bars	פסי גלילה
+	Change view	שינוי התצוגה
+	Page text	טקסט העמוד
+	Page {page} of {count}	עמוד {page} מתוך {count}
+	Print Settings	הגדרות הדפסה
+	Print preview image	תמונת התצוגה המקדימה של ההדפסה
+	Printer Setup	הגדרת מדפסת
+	Image box	תיבת התמונה
+	Print settings	הגדרות הדפסה
+	Select a printer	בחירת מדפסת
+	Two-sided	דו־צדדי
+	One-sided	חד־צדדי
+	Long edge	קצה ארוך
+	Short edge	קצה קצר
+	Print Settings…	הגדרות הדפסה…
+	set in Print Settings…	נקבע בהגדרות ההדפסה…
+	(default)	(ברירת מחדל)
+	Finding printers…	מחפש מדפסות…
+	Search printers	חיפוש מדפסות
+	No printers match.	אין מדפסות תואמות.
+	Resolve	פתרון
+	Reopen	פתיחה מחדש
+	Comments {n}	הערות {n}
+	Sort by: {sort}	מיון לפי: {sort}
+	{author}: {text}	{author}: {text}
+	{reviewer}: {status}	{reviewer}: {status}
+	Pick an annotation tool, or type above.	יש לבחור כלי הערות, או להקליד למעלה.
+	Compared with {name}	בהשוואה ל{name}
+	Not a copy of this presentation: slides are matched by position.	אינו עותק של המצגת הזו: השקופיות מותאמות לפי המיקום.
+@plural	Accept All ({n})|Accept All ({n})	אישור הכול ({n})|אישור הכול ({n})|אישור הכול ({n})
+@plural	Reject All ({n})|Reject All ({n})	דחיית הכול ({n})|דחיית הכול ({n})|דחיית הכול ({n})
+	• {detail}	• {detail}
+	No differences left.	לא נותרו הבדלים.
+	End Review	סיום הבדיקה
+	That image could not be read.	לא ניתן היה לקרוא את התמונה הזו.
+	That image is too large: up to 4 MiB and 8192 × 8192 pixels.	התמונה הזו גדולה מדי: עד 4 MiB ו־8192 × 8192 פיקסלים.
+	Drop an image here	יש לגרור תמונה לכאן
+	Drop a photo of a signature here	יש לגרור לכאן תמונה של חתימה
+	Delete thread	מחיקת השרשור
+	Copy link	העתקת קישור
+	Mark as unread	סימון כלא נקרא
+	Add reaction	הוספת תגובה בסמל
+	Comment by {author}	הערה מאת {author}
+	Comment by {author}: {words}	הערה מאת {author}: {words}
+	{n} comments	{n} הערות
+	{kind} – {author}	{kind} – {author}
+	Annotation tools	כלי הערות
+	Line width	עובי קו
+	Grey	אפור
+	Select Annotations	בחירת הערות
+	Move Annotations	הזזת הערות
+	Resize Annotation	שינוי גודל ההערה
+	Reshape Annotation	שינוי צורת ההערה
+	Add Annotation	הוספת הערה
+	Delete Annotations	מחיקת הערות
+	Erase Ink	מחיקת דיו
+	Open Annotation	פתיחת ההערה
+	New Annotation	הערה חדשה
+	Kind	סוג
+	X (points)	X (נקודות)
+	Y (points)	Y (נקודות)
+	Width (points)	רוחב (נקודות)
+	Height (points)	גובה (נקודות)
+	New Annotation...	הערה חדשה...
+	Reset to default	איפוס לברירת המחדל
+	Reset to default: {value}	איפוס לברירת המחדל: {value}
+	{caption}:	{caption}:
+	Resize Column…	שינוי רוחב העמודה…
+	Move Column Left	הזזת העמודה שמאלה
+	Move Column Right	הזזת העמודה ימינה
+	Show or Hide Panels	הצגה או הסתרה של החלוניות
+	Show or Hide Panels Except Tools	הצגה או הסתרה של החלוניות מלבד הכלים
+	Next Pane	החלונית הבאה
+	Previous Pane	החלונית הקודמת
+	Focus Menu Bar	מעבר לשורת התפריטים
+	{n} px	{n} פיקסלים
+	{n}%	{n}%
+	{n}°	{n}°
+	{n} pt	{n} נק׳
+	{n}×	{n}×
+	{n} in	{n} אינץ׳
+	{n} cm	{n} ס״מ
+	{n} mm	{n} מ״מ
+	{n} pica	{n} פיקה
+@plural	{n} s|{n} s	{n} שנ׳|{n} שנ׳|{n} שנ׳
+	{n} ppi	{n} ppi
+	{n} ppcm	{n} ppcm
+	{n} lpi	{n} lpi
+	{n} lpcm	{n} lpcm
+	{n} min	{n} דק׳
+	{n} col	{n} עמ׳
+	Degrees	מעלות
+	Times	פעמים
+	Centimetres	סנטימטרים
+	Millimetres	מילימטרים
+	Pixels/Inch	פיקסלים לאינץ׳
+	Pixels/Centimetre	פיקסלים לסנטימטר
+	Minutes	דקות
+	Lines/Inch	שורות לאינץ׳
+	Lines/Centimetre	שורות לסנטימטר
+	The file is missing	הקובץ חסר
+	The picture could not be read	לא ניתן היה לקרוא את התמונה
+	The picture could not be made	לא ניתן היה ליצור את התמונה
+	Still rendering…	עדיין מעבד…
+	The thumbnail could not be made	לא ניתן היה ליצור את התמונה הממוזערת
+	Tile All Vertically	פריסת הכול אנכית
+	Tile All Horizontally	פריסת הכול אופקית
+	2-up Vertical	2 זה לצד זה אנכית
+	2-up Horizontal	2 זה לצד זה אופקית
+	3-up Vertical	3 זה לצד זה אנכית
+	3-up Horizontal	3 זה לצד זה אופקית
+	3-up Stacked	3 בערימה
+	4-up	4 זה לצד זה
+	6-up	6 זה לצד זה
+	Consolidate All to Tabs	איחוד הכול ללשוניות
+	Cascade	מדורג
+	Tile	פריסה
+	Float in Window	צף בחלון
+	Float All in Windows	הצפת הכול בחלונות
+	New Window for Document	חלון חדש למסמך
+	Match Zoom	התאמת הזום
+	Match Location	התאמת המיקום
+	Match Rotation	התאמת הסיבוב
+	Match All	התאמת הכול
+	Float Tab Group	הצפת קבוצת הלשוניות
+	Move Panel To…	העברת החלונית אל…
+	Move Group To…	העברת הקבוצה אל…
+	Close Other Panels in Group	סגירת שאר החלוניות בקבוצה
+	Close Tab Group	סגירת קבוצת הלשוניות
+	Move Group Up	הזזת הקבוצה למעלה
+	Move Group Down	הזזת הקבוצה למטה
+	Maximize Frame	הגדלת המסגרת
+	Hide Section	הסתרת המקטע
+	Fold Section	קיפול המקטע
+	Unfold Section	פתיחת המקטע
+	Pin Section	הצמדת המקטע
+	Unpin Section	ביטול הצמדת המקטע
+	Move Section Up	הזזת המקטע למעלה
+	Move Section Down	הזזת המקטע למטה
+	Reset Sections	איפוס המקטעים
+	Delete {name}?	למחוק את {name}?
+	Delete {things}? {names}	למחוק {things}? {names}
+	Damaged file	קובץ פגום
+	“{name}” has damaged data. Open it anyway?	ב„{name}” יש נתונים פגומים. לפתוח אותו בכל זאת?
+	Open Anyway	פתיחה בכל זאת
+	File changed	הקובץ השתנה
+	“{name}” was changed by another app after it was opened or saved here.	„{name}” שונה על ידי יישום אחר אחרי שנפתח או נשמר כאן.
+	Replace it with this document, or cancel and use Save As to keep both.	אפשר להחליף אותו במסמך הזה, או לבטל ולהשתמש ב„שמירה בשם” כדי לשמור את שניהם.
+	Replace file	החלפת הקובץ
+	The name in the save dialog was “{answered}”.	השם בחלון השמירה היה „{answered}”.
+	Delete mask	מחיקת המסכה
+	Apply the mask to the layer before removing it?	להחיל את המסכה על השכבה לפני הסרתה?
+	Delete vector mask	מחיקת מסכת הווקטור
+	Delete the vector mask?	למחוק את מסכת הווקטור?
+	Confirm	אישור
+	Do you want to save the changes you made to “{name}” before closing?	לשמור את השינויים שביצעת ב„{name}” לפני הסגירה?
+	Do you want to save the changes you made to “{name}” before quitting?	לשמור את השינויים שביצעת ב„{name}” לפני היציאה?
+	Revert “{name}” to the last saved version? Your changes will be lost.	לחזור לגרסה השמורה האחרונה של „{name}”? השינויים שלך יאבדו.
+	Apply to All	החלה על הכול
+	Recover Unsaved Work	שחזור עבודה שלא נשמרה
+	“{name}” has unsaved changes from an earlier run, autosaved {age}.	ב„{name}” יש שינויים שלא נשמרו מהפעלה קודמת, שנשמרו אוטומטית {age}.
+	{name} ({subject}, {zoom})	{name} ({subject}, {zoom})
+	{name} ({subject})	{name} ({subject})
+	{name} ({zoom})	{name} ({zoom})
+	Updating preview	מעדכן את התצוגה המקדימה
+	Preview failed: {error}	התצוגה המקדימה נכשלה: {error}
+	More actions	פעולות נוספות
+	{title} moved to position {position} of {count}	{title} הועבר למקום {position} מתוך {count}
+	Move tab group	הזזת קבוצת הלשוניות
+	Move panel column	הזזת עמודת החלוניות
+	Collapse column to icons	צמצום העמודה לסמלים
+	Expand column	הרחבת העמודה
+	Show in two columns	הצגה בשתי עמודות
+	Show in one column	הצגה בעמודה אחת
+	Move panel window	הזזת חלון החלונית
+	Close panel window	סגירת חלון החלונית
+	Panel Menu	תפריט החלונית
+	Close {name}	סגירת {name}
+	Choose a workspace	בחירת סביבת עבודה
+	Pane options	אפשרויות האזור
+	Search Tools	חיפוש כלים
+	All Tools	כל הכלים
+	Drag tools to or from the toolbar.	יש לגרור כלים אל סרגל הכלים או ממנו.
+	Restore Defaults	שחזור ברירות המחדל
+	In toolbar	בסרגל הכלים
+	Reset Workspace	איפוס סביבת העבודה
+	Delete Workspace…	מחיקת סביבת העבודה…
+	Lock Workspace	נעילת סביבת העבודה
+	Contributors: {contributors} · Commits: {commits}	תורמים: {contributors} · קומיטים: {commits}
+	+{count}	+{count}
+	−{count}	−{count}
+	+{added} / −{deleted}	+{added} / −{deleted}
+	<{percent}	<{percent}
+	@{login}: {prs}, {commits}, +{added} / −{deleted} lines (Δ {delta}), +{binAdded} / −{binDeleted} binary assets, {first} – {last}	@{login}: {prs}, {commits}, +{added} / −{deleted} שורות (Δ {delta}), +{binAdded} / −{binDeleted} קבצים בינאריים, {first} – {last}
+@plural	{n} PR|{n} PRs	{n} PR|{n} PR|{n} PR
+	Use:	שימוש:
+	Add Open Files	הוספת הקבצים הפתוחים
+	Sort By Name	מיון לפי שם
+	Add the files to load	יש להוסיף את הקבצים לטעינה
+	Choose a folder to load	בחירת תיקייה לטעינה
+	New Group…	קבוצה חדשה…
+	Load…	טעינה…
+	Float	הצפה
+	Move to Start	העברה להתחלה
+	Move to End	העברה לסוף
+	Move to Top	העברה לראש
+	Move to Bottom	העברה לתחתית
+	Set Password	הגדרת סיסמה
+	Password strength	חוזק הסיסמה
+	Strength: {strength}	חוזק: {strength}
+	That password is not correct.	הסיסמה הזו אינה נכונה.
+@plural	{n} file is protected. Enter a password to open it.|{n} files are protected. Enter a password to open them.	{n} קובץ מוגן. יש להזין סיסמה כדי לפתוח אותו.|{n} קבצים מוגנים. יש להזין סיסמה כדי לפתוח אותם.|{n} קבצים מוגנים. יש להזין סיסמה כדי לפתוח אותם.
+@plural	{n} file has security restrictions. Enter its permissions password to lift them.|{n} files have security restrictions. Enter their permissions password to lift them.	ל־{n} קובץ יש הגבלות אבטחה. יש להזין את סיסמת ההרשאות שלו כדי להסיר אותן.|ל־{n} קבצים יש הגבלות אבטחה. יש להזין את סיסמת ההרשאות שלהם כדי להסיר אותן.|ל־{n} קבצים יש הגבלות אבטחה. יש להזין את סיסמת ההרשאות שלהם כדי להסיר אותן.
+	Leave both fields empty to remove the password.	השארת שני השדות ריקים מסירה את הסיסמה.
+	Output To	פלט אל
+	Template	תבנית
+	Choose File…	בחירת קובץ…
+	Alt-click to edit the template	לחיצה עם Alt עורכת את התבנית
+	Rendering preview	מעבד תצוגה מקדימה
+	Sheet {p} of {n}	גיליון {p} מתוך {n}
+	Preview: sheet {p} of {n}	תצוגה מקדימה: גיליון {p} מתוך {n}
+	No pages	אין עמודים
+@plural	{n} note|{n} notes	{n} הערה|{n} הערות|{n} הערות
+	{tone}: {text}	{tone}: {text}
+	Watermark text	טקסט סימן המים
+	Inset X	הזחה X
+	Inset Y	הזחה Y
+	{name} X	{name} X
+	{name} Y	{name} Y
+	 › 	 › 
+	Commands	פקודות
+	A built-in workspace has this name.	לסביבת עבודה מובנית יש את השם הזה.
+	A saved workspace has this name. OK replaces it.	לסביבת עבודה שמורה יש את השם הזה. אישור מחליף אותה.
+	Capture	שמירה
+	Panel locations are always saved in the workspace.	מיקומי החלוניות נשמרים תמיד בסביבת העבודה.
+	Menus	תפריטים
+	The current workspace can't be deleted.	אי אפשר למחוק את סביבת העבודה הנוכחית.
+	No properties	אין מאפיינים
+	No history	אין היסטוריה
+	Delete Current State	מחיקת המצב הנוכחי
+	Create New Snapshot	יצירת תמונת מצב חדשה
+	Create New Document from Current State	יצירת מסמך חדש מהמצב הנוכחי
+	History Brush Source	מקור מכחול ההיסטוריה
+	Set {row} as History Brush Source	הגדרת {row} כמקור מכחול ההיסטוריה
+	Search commands	חיפוש פקודות
+	Search commands, tools and panels…	חיפוש פקודות, כלים וחלוניות…
+	↑↓ navigate  Enter run  Esc close	↑↓ ניווט  Enter הפעלה  Esc סגירה
+	Skip Tour	דילוג על הסיור
+	{n} of {total}	{n} מתוך {total}
+	Delete Group	מחיקת הקבוצה
+	Rename Group…	שינוי שם הקבוצה…
+	Grid View	תצוגת רשת
+	Preset actions	פעולות הגדרה קבועה
+	Preset menu	תפריט הגדרות קבועות
+	Move to	העברה אל
+@plural	{n} preset|{n} presets	{n} הגדרה קבועה|{n} הגדרות קבועות|{n} הגדרות קבועות
+	No presets	אין הגדרות קבועות
+	No presets match	אין הגדרות קבועות תואמות
+	Loaded {file}	נטען {file}
+	Saved {file}	נשמר {file}
+	Could not read {file}: {reason}	לא ניתן היה לקרוא את {file}: {reason}
+	Could not save {file}: {reason}	לא ניתן היה לשמור את {file}: {reason}
+	the file was not found	הקובץ לא נמצא
+	access was denied	הגישה נדחתה
+	this is not available here	זה אינו זמין כאן
+	the file system reported an error	מערכת הקבצים דיווחה על שגיאה
+	{name} (built-in)	{name} (מובנה)
+	A preset with this name already exists.	כבר קיימת הגדרה קבועה בשם הזה.
+	This name can't be used.	אי אפשר להשתמש בשם הזה.
+	Manage presets	ניהול הגדרות קבועות
+	Save as New Preset…	שמירה כהגדרה קבועה חדשה…
+	Preset Type	סוג ההגדרה הקבועה
+	No presets of this type.	אין הגדרות קבועות מהסוג הזה.
+	Search settings	חיפוש הגדרות
+	{n} match	{n} התאמה
+	{n} matches	{n} התאמות
+	No matching settings	אין הגדרות תואמות
+	These settings aren't available yet.	ההגדרות האלה עדיין אינן זמינות.
+	Reset Section	איפוס המקטע
+	These settings can't be applied yet.	עדיין אי אפשר להחיל את ההגדרות האלה.
+	Applies at next launch.	יוחל בהפעלה הבאה.
+	These settings can't be applied: {error}	אי אפשר להחיל את ההגדרות האלה: {error}
+	Artboards	משטחי עבודה
+	Random	אקראי
+	Eyedropper	טפטפת
+	{name} in degrees	{name} במעלות
+	{name} {row}, {column}	{name} {row}, {column}
+	Sections	מקטעים
+	{name} (modified)	{name} (שונה)
+	Differences from the preset	הבדלים מההגדרה הקבועה
+	Save PDF	שמירת PDF
+	New PDF Preset	הגדרה קבועה חדשה של PDF
+	Marks and Bleeds	סימנים וגלישה
+	Preserve editing capabilities	שימור יכולות העריכה
+	Embed page thumbnails	הטמעת תמונות ממוזערות של העמודים
+	Optimize for fast web view	מיטוב לתצוגה מהירה באינטרנט
+	View PDF after saving	הצגת ה־PDF אחרי השמירה
+	Create PDF layers from layers and sublayers	יצירת שכבות PDF משכבות ותת־שכבות
+	Include non-printing layers	הכללת שכבות שאינן מודפסות
+	Range	טווח
+	1-3, 5	1-3, 5
+	Color images	תמונות צבע
+	Grayscale images	תמונות בגווני אפור
+	Monochrome images	תמונות שחור־לבן
+	Downsampling	דגימה מופחתת
+	above	מעל
+	Compress text and line art	דחיסת טקסט וקווים
+	All printer's marks	כל סימני הדפוס
+	Color bars	פסי צבע
+	Printer mark type	סוג סימני הדפוס
+	Trim mark weight	עובי סימני החיתוך
+	Offset	היסט
+	Bleeds	גלישה
+	Use document bleed settings	שימוש בהגדרות הגלישה של המסמך
+	Color conversion	המרת צבעים
+	Destination	יעד
+	Document profile	פרופיל המסמך
+	Profile inclusion	הכללת פרופיל
+	PDF/X-1a files are CMYK: every colour is converted to the destination (blank: the output intent's CMYK profile), untagged.	קובצי PDF/X-1a הם CMYK: כל צבע מומר ליעד (ריק: פרופיל ה־CMYK של כוונת הפלט), ללא תיוג.
+	Files of this standard tag their colours with ICC profiles.	קבצים בתקן הזה מתייגים את הצבעים שלהם בפרופילי ICC.
+	Output Intent	כוונת פלט
+	Output intent profile	פרופיל כוונת הפלט
+	CMYK profile in effect	פרופיל CMYK בתוקף
+	Output condition	תנאי הפלט
+	Condition identifier	מזהה התנאי
+	Registry name	שם המרשם
+	Mark as trapped	סימון כמוכן ל־trapping
+	PDF/A files carry their own output intent.	קובצי PDF/A נושאים כוונת פלט משלהם.
+	Subset fonts below	תת־קבוצת גופנים מתחת ל־
+	of characters used	מהתווים שבשימוש
+	Convert text to outlines	המרת טקסט לקווי מתאר
+	Overprint and Transparency Flattener	הדפסת־על ושיטוח שקיפות
+	Overprint	הדפסת־על
+	Flattener preset	הגדרת שיטוח קבועה
+	PDF 1.3 files have no transparency: the preset flattens it.	בקובצי PDF 1.3 אין שקיפות: ההגדרה הקבועה משטחת אותה.
+	Medium Resolution	רזולוציה בינונית
+	Low Resolution	רזולוציה נמוכה
+	Document open password	סיסמת פתיחה של המסמך
+	Require a password to open the document	דרישת סיסמה לפתיחת המסמך
+	Open password	סיסמת פתיחה
+	Permissions	הרשאות
+	Restrict printing, editing and other tasks	הגבלת הדפסה, עריכה ופעולות אחרות
+	Enable copying of text, images and other content	התרת העתקה של טקסט, תמונות ותוכן אחר
+	Enable text access for screen readers	התרת גישה לטקסט עבור קוראי מסך
+	Enable plaintext metadata	התרת מטא־נתונים בטקסט גלוי
+	Files of a PDF standard can't be password-protected.	אי אפשר להגן בסיסמה על קבצים בתקן PDF.
+	Encryption: {name} (set by Compatibility)	הצפנה: {name} (נקבע לפי התאימות)
+	None.	ללא.
+	{app} Default	ברירת המחדל של {app}
+	High Quality Print	הדפסה באיכות גבוהה
+	Press Quality	איכות דפוס
+	Smallest File Size	הקובץ הקטן ביותר
+	No downsampling	ללא דגימה מופחתת
+	Average	ממוצע
+	Subsample	תת־דגימה
+	Bicubic	ביקובי
+	Run Length	Run Length
+	Roman	Roman
+	No conversion	ללא המרה
+	Convert to destination	המרה ליעד
+	Convert to destination (preserve numbers)	המרה ליעד (שימור הערכים)
+	Don't include profiles	ללא הכללת פרופילים
+	Include all profiles	הכללת כל הפרופילים
+	Include destination profile	הכללת פרופיל היעד
+	Include tagged source profiles	הכללת פרופילי מקור מתויגים
+	Preserve	שימור
+	Low resolution (150 ppi)	רזולוציה נמוכה (150 ppi)
+	Inserting, deleting and rotating pages	הוספה, מחיקה וסיבוב של עמודים
+	Filling in form fields and signing	מילוי שדות טופס וחתימה
+	Commenting, filling in form fields and signing	הוספת הערות, מילוי שדות טופס וחתימה
+	{standard} files can't be {version}	קובצי {standard} אינם יכולים להיות {version}
+	{standard} files can't carry editing data: turn off Preserve editing capabilities	קובצי {standard} אינם יכולים לשאת נתוני עריכה: יש לכבות את „שימור יכולות העריכה”
+	{standard} files can't have PDF layers: turn off Create PDF layers	בקובצי {standard} אי אפשר שכבות PDF: יש לכבות את „יצירת שכבות PDF”
+	{standard} files can't be password-protected: remove the passwords or choose no standard	אי אפשר להגן בסיסמה על קובצי {standard}: יש להסיר את הסיסמאות או לבחור ללא תקן
+	The open and permissions passwords must differ	סיסמת הפתיחה וסיסמת ההרשאות חייבות להיות שונות
+	{version} can't limit printing to low resolution: choose PDF 1.4 or later, or allow high-resolution printing	{version} אינו יכול להגביל הדפסה לרזולוציה נמוכה: יש לבחור PDF 1.4 ומעלה, או להתיר הדפסה ברזולוציה גבוהה
+	{setting}: {value}	{setting}: {value}
+	{field} must be {range} (got {value})	{field} צריך להיות {range} (התקבל {value})
+	Destination: no RGB or CMYK profile is called “{name}”	יעד: אין פרופיל RGB או CMYK בשם „{name}”
+	Destination: {standard} files are CMYK, and “{name}” is an RGB profile	יעד: קובצי {standard} הם CMYK, ו„{name}” הוא פרופיל RGB
+	Output intent profile: {standard} files print in CMYK, and “{name}” is an RGB profile	פרופיל כוונת הפלט: קובצי {standard} מודפסים ב־CMYK, ו„{name}” הוא פרופיל RGB
+	Output intent profile: “{name}” is a grey profile, which can't be a {standard} output intent	פרופיל כוונת הפלט: „{name}” הוא פרופיל אפור, שאינו יכול להיות כוונת פלט של {standard}
+	Output intent profile: no profile is called “{name}”, and a {standard} output intent embeds its profile	פרופיל כוונת הפלט: אין פרופיל בשם „{name}”, וכוונת פלט של {standard} מטמיעה את הפרופיל שלה
+	Output intent profile: no profile is called “{name}”: a {standard} output intent embeds a profile, or names a registered printing condition (condition identifier and registry)	פרופיל כוונת הפלט: אין פרופיל בשם „{name}”: כוונת פלט של {standard} מטמיעה פרופיל, או מציינת תנאי הדפסה רשום (מזהה תנאי ומרשם)
+	{version} passwords can have up to {limit} ASCII characters (PDF 1.7 and later take any)	סיסמאות של {version} יכולות להכיל עד {limit} תווי ASCII (PDF 1.7 ומעלה מקבל כל תו)
+	Passwords can have up to {limit} bytes	סיסמאות יכולות להכיל עד {limit} בתים
+	Range `{range}`: `{part}` is not a number from 1 to {count}	טווח `{range}`: `{part}` אינו מספר בין 1 ל־{count}
+	Range `{range}`: `{part}` names no number	טווח `{range}`: `{part}` אינו מציין מספר
+	Range `{range}`: `{part}` runs backwards	טווח `{range}`: `{part}` הולך לאחור
+	Range `{range}` is empty	הטווח `{range}` ריק
+	Every option matches {preset}.	כל אפשרות תואמת את {preset}.
+	PDF layers need PDF 1.5 or later: every layer is plain page content	שכבות PDF דורשות PDF 1.5 ומעלה: כל שכבה היא תוכן עמוד רגיל
+	Fonts are embedded as subsets of the characters used: a subset threshold below 100% is not applied	גופנים מוטמעים כתת־קבוצות של התווים שבשימוש: סף תת־קבוצה מתחת ל־100% אינו מוחל
+	Permissions need a password: without one they are not applied	הרשאות דורשות סיסמה: בלעדיה הן אינן מוחלות
+	{version} encryption covers the metadata too: plaintext metadata needs PDF 1.5 or later	הצפנת {version} מכסה גם את המטא־נתונים: מטא־נתונים בטקסט גלוי דורשים PDF 1.5 ומעלה
+	{version} encrypts with a 40-bit key, which can be searched in minutes: choose PDF 1.6 or later for stronger protection	{version} מצפין במפתח של 40 סיביות, שאפשר לפרוץ בדקות: יש לבחור PDF 1.6 ומעלה להגנה חזקה יותר
+	PDF/A files carry their own output intent: the output intent and Trapped entries are left out	קובצי PDF/A נושאים כוונת פלט משלהם: רשומות כוונת הפלט וה־Trapped מושמטות
+	No profile is called “{name}”: the output intent names it without embedding it	אין פרופיל בשם „{name}”: כוונת הפלט מציינת אותו בלי להטמיע אותו
+	An output intent needs a profile or a condition identifier: the output condition and registry are left out	כוונת פלט דורשת פרופיל או מזהה תנאי: תנאי הפלט והמרשם מושמטים
+	Align Left Edges	יישור הקצוות השמאליים
+	Align Horizontal Centers	יישור המרכזים האופקיים
+	Align Right Edges	יישור הקצוות הימניים
+	Align Top Edges	יישור הקצוות העליונים
+	Align Vertical Centers	יישור המרכזים האנכיים
+	Align Bottom Edges	יישור הקצוות התחתונים
+	Distribute Top Edges	פיזור הקצוות העליונים
+	Distribute Vertical Centers	פיזור המרכזים האנכיים
+	Distribute Bottom Edges	פיזור הקצוות התחתונים
+	Distribute Left Edges	פיזור הקצוות השמאליים
+	Distribute Horizontal Centers	פיזור המרכזים האופקיים
+	Distribute Right Edges	פיזור הקצוות הימניים
+	Distribute Horizontally	פיזור אופקי
+	Distribute Vertically	פיזור אנכי
+	Alt text	טקסט חלופי
+	Mark as decorative	סימון כקישוטי
+	Several descriptions	כמה תיאורים
+	Commit	אישור
+	Remove “{name}”	הסרת „{name}”
+@plural	+{n} more|+{n} more	+{n} נוספים|+{n} נוספים|+{n} נוספים
+	{name}, some of the selection	{name}, חלק מהבחירה
+	More chips	צ׳יפים נוספים
+	Maintain aspect ratio	שמירה על יחס הממדים
+	Make all settings the same	השוואת כל ההגדרות
+	{group} {n}	{group} {n}
+	{x}, {y}	{x}, {y}
+	No errors	אין שגיאות
+	{errors}, {warnings}	{errors}, {warnings}
+@plural	{n} error|{n} errors	{n} שגיאה|{n} שגיאות|{n} שגיאות
+@plural	{n} warning|{n} warnings	{n} אזהרה|{n} אזהרות|{n} אזהרות
+	{message}  (×{count})	{message}  (×{count})
+	{message}, {level}, {age}	{message}, {level}, {age}
+	{level} · {source} · {time}	{level} · {source} · {time}
+	No events.	אין אירועים.
+@plural	{n} message|{n} messages	{n} הודעה|{n} הודעות|{n} הודעות
+	Undo History	היסטוריית הביטולים
+@plural	Undo {n} Action|Undo {n} Actions	ביטול {n} פעולה|ביטול {n} פעולות|ביטול {n} פעולות
+	Collapse to Icons	צמצום לסמלים
+	Auto-Collapse Iconic Panels	צמצום אוטומטי של חלוניות כסמלים
+	{name} low	{name} נמוך
+	{name} high	{name} גבוה
+	{from} to {to}	{from} עד {to}
+	Slider	מחוון
+	An integer between {low} and {high} is required. Closest value inserted.	נדרש מספר שלם בין {low} ל־{high}. הוכנס הערך הקרוב ביותר.
+	A value between {low} and {high} is required. Closest value inserted.	נדרש ערך בין {low} ל־{high}. הוכנס הערך הקרוב ביותר.
+	A number between {low} and {high} is required. Closest value inserted.	נדרש מספר בין {low} ל־{high}. הוכנס הערך הקרוב ביותר.
+	{n} {unit}	{n} {unit}
+	{name}, {details}	{name}, {details}
+	picked	נבחר
+	rejected	נדחה
+	{label} label	תווית {label}
+	{offline}: {message}	{offline}: {message}
+	Preview failed	התצוגה המקדימה נכשלה
+	Select {name}	בחירת {name}
+	Rating of {name}	הדירוג של {name}
+	Smaller Thumbnails	תמונות ממוזערות קטנות יותר
+	Larger Thumbnails	תמונות ממוזערות גדולות יותר
+	Page Up	Page Up
+	Page Down	Page Down
+	Enter	Enter
+	Escape	Escape
+	Align and distribute	יישור ופיזור
+	Show the whole path	הצגת הנתיב המלא
+	Fixed Ratio	יחס קבוע
+	Fixed Size	גודל קבוע
+	Swaps height and width	החלפת הגובה והרוחב
+	Document Sizes	גודלי המסמך
+	Document Dimensions	ממדי המסמך
+	Measurement Scale	קנה מידה למדידה
+	Scratch Sizes	גודלי זיכרון העבודה
+	Efficiency	יעילות
+	Timing	תזמון
+	Current Tool	הכלי הנוכחי
+	Layer Count	מספר השכבות
+	Doc: {flat}/{layered}	מסמך: {flat}/{layered}
+	Scratch: {used}/{available}	זיכרון עבודה: {used}/{available}
+	Efficiency: {value}	יעילות: {value}
+	{width} x {height}	{width} x {height}
+	{width} x {height} ({resolution} ppi)	{width} x {height} ({resolution} ppi)
+	Timing: {value}	תזמון: {value}
+	Close {tab}	סגירת {tab}
+	{tab}, modified	{tab}, שונה
+	More tabs	לשוניות נוספות
+	Pick a date	בחירת תאריך
+	Year	שנה
+	Month	חודש
+	Day	יום
+	Pick by	בחירה לפי
+	Search icons	חיפוש סמלים
+	No icons match your search.	אין סמלים שתואמים לחיפוש.
+	No findings	אין ממצאים
+	Clipped to the layer below	נחתך לשכבה שמתחת
+	Seafoam	ירוק־ים
+	Indigo	אינדיגו
+	Fuchsia	פוקסיה
+	Expand {row}	הרחבת {row}
+	Collapse {row}	צמצום {row}
+	Expand (Alt-click: all groups)	הרחבה (Alt ולחיצה: כל הקבוצות)
+	Collapse (Alt-click: all groups)	צמצום (Alt ולחיצה: כל הקבוצות)
+	More ({row})	עוד ({row})
+	Menu bar	שורת התפריטים
+	Search menus	חיפוש בתפריטים
+	Move Panel To	העברת החלונית אל
+	Expand Panels	הרחבת החלוניות
+	Unrated	ללא דירוג
+	Empty	ריק
+	{before} / {after}	{before} / {after}
+@plural	{n} star|{n} stars	{n} כוכב|{n} כוכבים|{n} כוכבים
+	…and {n} more	…ועוד {n}
+	The app	היישום
+	Preferences saved	ההעדפות נשמרו
+	Preferences can't be saved	אי אפשר לשמור את ההעדפות
+	Some preferences were reset	חלק מההעדפות אופסו
+	Couldn't save preferences: {error}. Retrying…	לא ניתן היה לשמור את ההעדפות: {error}. מנסה שוב…
+	{app} keeps retrying; until a save succeeds, preference changes are lost when it closes.	{app} ממשיך לנסות; עד ששמירה תצליח, שינויי העדפות יאבדו כשהוא ייסגר.
+	The preferences file held values {app} can't read for {paths}. Those settings are back to their defaults; the rest of your preferences loaded.	בקובץ ההעדפות היו ערכים ש־{app} אינו יכול לקרוא עבור {paths}. ההגדרות האלה חזרו לברירת המחדל; שאר ההעדפות שלך נטענו.
+	Preferences were reset; the unreadable file was kept as {path}.	ההעדפות אופסו; הקובץ שלא היה קריא נשמר בשם {path}.
+	Preferences won't be saved: {reason}	ההעדפות לא יישמרו: {reason}
+	Reset Columns	איפוס העמודות
+	Filter fields	סינון שדות
+	No metadata found	לא נמצאו מטא־נתונים
+	No fields match	אין שדות תואמים
+	Show {row}	הצגת {row}
+@plural	{n} minute ago|{n} minutes ago	לפני {n} דקה|לפני {n} דקות|לפני {n} דקות
+@plural	{n} hour ago|{n} hours ago	לפני {n} שעה|לפני {n} שעות|לפני {n} שעות
+@plural	{n} day ago|{n} days ago	לפני {n} יום|לפני {n} ימים|לפני {n} ימים
+@plural	{n} month ago|{n} months ago	לפני {n} חודש|לפני {n} חודשים|לפני {n} חודשים
+@plural	{n} year ago|{n} years ago	לפני {n} שנה|לפני {n} שנים|לפני {n} שנים
+@plural	{n} min ago|{n} min ago	לפני {n} דק׳|לפני {n} דק׳|לפני {n} דק׳
+@plural	{n} h ago|{n} h ago	לפני {n} שע׳|לפני {n} שע׳|לפני {n} שע׳
+	Just now	ממש עכשיו
+	Yesterday	אתמול
