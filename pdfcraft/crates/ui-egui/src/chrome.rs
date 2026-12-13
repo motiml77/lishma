@@ -1,4 +1,4 @@
-//! Window composition: the shell's title bar, mode bar, view rail, dock and page area.
+//! Window composition: the shell's title bar, mode bar, document tabs, view rail, dock and page area.
 
 use craft::behavior::IconId;
 use craft::keymap::CommandRef;
@@ -11,7 +11,6 @@ use craft::ui::popover::DropVeil;
 use craft::ui::runtime::env::WindowKey;
 use craft::ui::shell::{AppShell, Slot, TitleBar};
 
-use crate::panes::Place;
 use crate::{PdfCraftApp, side_panels};
 
 pub(crate) mod doc_tabs;
@@ -20,8 +19,8 @@ pub(crate) mod view_rail;
 
 pub(crate) const HOME_ICON: &str = "home";
 
-/// Compose the window: title bar, mode bar, view rail and the dock, whose document panel holds the
-/// pages.
+/// Compose the window: title bar, mode bar, the open documents' tabs, view rail and the dock, whose
+/// document panel holds the pages.
 ///
 /// The shell carries out every screen-mode change; the mode it ends the pass with goes back to the
 /// app, which does the presentation work in one place.
@@ -44,6 +43,9 @@ pub(crate) fn shell(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         .title_follows_lights(true)
         .title_bar(|ui, _, app: &mut PdfCraftApp| title_bar(app, ui))
         .top(Slot::new("modes").visible(modes_visible), |ui, _, app: &mut PdfCraftApp| mode_bar::show(app, ui))
+        // The open documents, in a row of their own directly above the pages. A tab that hides its interface
+        // keeps the row: it is the way to the other tabs.
+        .top(Slot::new("documents"), |ui, _, app: &mut PdfCraftApp| doc_tabs::bar(app, ui))
         .top(Slot::new("view-rail-top").visible(controls_bar), |ui, _, app: &mut PdfCraftApp| {
             // A narrow window scrolls the row sideways, so every control stays reachable.
             egui::ScrollArea::horizontal().id_salt("view-rail-top").auto_shrink([false, true]).show(ui, |ui| {
@@ -103,8 +105,8 @@ fn window_body(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     }
 }
 
-/// The title bar: Home, the document tabs and Open, then the community, shortcuts, theme and
-/// Preferences buttons. The window's caption buttons are the bar's own.
+/// The title bar: Home, then the community, shortcuts, theme and Preferences buttons. The window's
+/// caption buttons are the bar's own; the document tabs and Open are in their own row ([`doc_tabs::bar`]).
 fn title_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     let ctx = ui.ctx().clone();
     let (theme_icon, theme_label) = match app.theme_preference {
@@ -140,7 +142,6 @@ fn title_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                 app.active = None;
                 app.combine_tab.focused = false;
             }
-            doc_tabs::strip(app, ui, Place::Main);
         })
         .output;
     if out.close_requested {

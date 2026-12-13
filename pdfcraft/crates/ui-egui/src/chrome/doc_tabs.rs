@@ -1,25 +1,27 @@
-//! The document tab strips: the main window's and split view's second pane's. A tab is a
-//! [`DocView`](crate::DocView) keyed by its view key, since split view can show one document in two
-//! tabs; group pills sit directly before their group's tabs, and the Combine files tab sits last in
-//! the main strip and is never moved.
+//! The document tab strips: the main window's, in a row of its own under the mode bar ([`bar`]), and
+//! split view's second pane's. A tab is a [`DocView`](crate::DocView) keyed by its view key, since
+//! split view can show one document in two tabs; group pills sit directly before their group's tabs,
+//! and the Combine files tab sits last in the main strip and is never moved.
+//!
+//! Every document's tab is drawn as a card of its own ([`paint_tab_cards`]), so the open documents
+//! read as separate items, and the shown document's card is outlined and underlined in the accent.
 
 use std::borrow::Cow;
 use std::collections::HashSet;
 
 use craft::behavior::{EditEvent, IconId, SelectionChange, keyed};
-use craft::host::target::WindowState;
 use craft::platform::open::CAN_REVEAL;
 use craft::ui::buttons::Button;
 use craft::ui::contract::overlay::Dismiss;
 use craft::ui::contract::{
-    Bind, CollectionEvent, DropAt, DropKind, DropPlace, ListDrag, Props as _, ReorderRule, Show as _, ShowCollection as _, ShowContainer as _, Sizing,
+    Bind, CollectionEvent, DropAt, DropKind, DropPlace, ListDrag, Pad, Props as _, ReorderRule, Show as _, ShowCollection as _, ShowContainer as _,
+    Sizing,
 };
 use craft::ui::layout_components::Row;
 use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::popover::Popover;
-use craft::ui::runtime::windows::{self, WindowAction, WindowHost};
+use craft::ui::runtime::env::Env;
 use craft::ui::tabs::{Tab, TabStrip, TabStripOutput};
-use craft::window::policy::Frame;
 
 use crate::PdfCraftApp;
 use crate::panes::Place;
@@ -46,9 +48,17 @@ struct StripEntry {
     icon: Option<IconId>,
 }
 
+/// The main window's document row, under the mode bar: the open documents' tabs and Open.
+pub(crate) fn bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+    // The cards stand a little off the row's edges, so each reads as an item of its own.
+    Row::new().fill().pad(Pad::Tight).show(ui, |ui, _| strip(app, ui, Place::Main));
+}
+
 /// The strip of `place`: its tabs (with group pills) in pane order, then (main strip only) Combine files.
 pub(crate) fn strip(app: &mut PdfCraftApp, ui: &mut egui::Ui, place: Place) {
     let (entries, seen_groups, has_combine) = build_strip_entries(app, ui, place);
+    // The cards' fills go under the tabs, which are drawn before their rectangles are known.
+    let under_tabs = ui.painter().add(egui::Shape::Noop);
     let selected = if place == Place::Main && app.combine_showing() {
         Some(StripTab::Combine)
     } else {
@@ -99,6 +109,7 @@ pub(crate) fn strip(app: &mut PdfCraftApp, ui: &mut egui::Ui, place: Place) {
 
     let shown = show_strip_row(ui, place, entries.len(), make_strip, show_strip);
     let Ok(output) = shown else { return };
+    paint_tab_cards(ui, under_tabs, output.response.response.rect, selected.as_ref(), &output.tab_rects);
     let group_rects = paint_group_overlays(app, ui, &output.tab_rects);
     let response = output.response.response.clone();
     handle_strip_output(app, ui, place, &entries, output);
@@ -223,16 +234,9 @@ fn show_strip_row<'a>(
                 .label(crate::commands::control_label("file.open"))
                 .variant(craft::theme::Variant::GHOST)
                 .icon(IconId::new("plus"))
-                .show(ui)
-                .response
-                .rect
+                .show(ui);
         });
         let drawn = shown_open.response.rect.width();
-        let open = shown_open.inner;
-        if all_show {
-            let occupied = strip.tab_rects.iter().fold(open, |rect, (_, tab)| rect.union(*tab));
-            window_drag_gap(ui, strip.response.response.rect, occupied);
-        }
         if (drawn - held).abs() > 0.5 {
             ui.ctx().data_mut(|d| d.insert_temp(memory, drawn));
             ui.ctx().request_repaint();
@@ -242,33 +246,49 @@ fn show_strip_row<'a>(
     shown.ok_or(row.output)
 }
 
-/// The strip and Open overlap in layout. Only the unused strip after both moves the window.
-fn window_drag_gap(ui: &mut egui::Ui, strip: egui::Rect, occupied: egui::Rect) {
-    let mut gap = strip.intersect(ui.clip_rect());
-    if ui.layout().prefer_right_to_left() {
-        gap.max.x = gap.right().min(occupied.left());
-    } else {
-        gap.min.x = gap.left().max(occupied.right());
-    }
-    if !gap.is_positive() {
-        return;
-    }
-    let host = WindowHost::of(ui.ctx());
-    let frame = host.frame();
-    // An integrated (Windows, Linux) or inset (macOS) title bar is the app's own, so the strip's free space is its.
-    if matches!(frame, Frame::Integrated(_) | Frame::Inset(_)) {
-        let handle = ui.interact(gap, ui.scope_id().with("document-strip-window-drag"), egui::Sense::click_and_drag());
-        let viewport = host.current();
-        if handle.double_clicked() {
-            // The same as a double click on the title bar: on macOS it follows the system setting.
-            let shell = windows::shell_of(ui.ctx(), viewport);
-            if let Some(action) = windows::double_click_action(&frame, shell.double_click, shell.window.state == WindowState::Maximized) {
-                host.act(viewport, action);
-            }
-        } else if handle.drag_started_by(egui::PointerButton::Primary) {
-            host.act(viewport, WindowAction::StartMove);
+/// Draw each document's tab as a card of its own: a filled, bordered box, so neighbouring documents
+/// read as separate items. The shown document's card keeps the tab's own panel fill and is outlined
+/// in the accent with a heavy accent line along its foot, so it is told apart by more than colour.
+/// Group pills draw themselves ([`paint_group_overlays`]).
+///
+/// `under_tabs` is a shape reserved before the strip was drawn, so the fills lie under the tabs'
+/// labels; the outlines are drawn over them.
+fn paint_tab_cards(
+    ui: &egui::Ui,
+    under_tabs: egui::layers::ShapeIdx,
+    strip: egui::Rect,
+    selected: Option<&StripTab>,
+    tab_rects: &[(StripTab, egui::Rect)],
+) {
+    let env = Env::of(ui);
+    let (colors, stroke) = (&env.tokens.color, &env.tokens.stroke);
+    let color = |[r, g, b, a]: [u8; 4]| egui::Color32::from_rgba_unmultiplied(r, g, b, a);
+    // An integer radius is what egui rounds to anyway.
+    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "a small token radius, clamped to u8's range first")]
+    let radius = egui::CornerRadius::same(env.tokens.shape.radius.sm.round().clamp(0.0, 255.0) as u8);
+    let painter = ui.painter().with_clip_rect(ui.clip_rect().intersect(strip));
+    let mut fills = Vec::new();
+    for (tab, rect) in tab_rects {
+        if matches!(tab, StripTab::Group(_)) {
+            continue;
+        }
+        let shown = selected == Some(tab);
+        if !shown {
+            fills.push(egui::Shape::rect_filled(*rect, radius, color(colors.state.hover.0)));
+        }
+        let edge = if shown {
+            egui::Stroke::new(stroke.medium, color(colors.accent.solid.0))
+        } else {
+            egui::Stroke::new(stroke.thin, color(colors.line.border.0))
+        };
+        painter.rect_stroke(*rect, radius, edge, egui::StrokeKind::Inside);
+        if shown {
+            let foot = egui::Rect::from_min_max(egui::pos2(rect.left(), rect.bottom() - stroke.heavy.min(rect.height())), rect.max);
+            let corners = egui::CornerRadius { nw: 0, ne: 0, sw: radius.sw, se: radius.se };
+            painter.rect_filled(foot, corners, color(colors.accent.solid.0));
         }
     }
+    ui.painter().with_clip_rect(ui.clip_rect().intersect(strip)).set(under_tabs, egui::Shape::Vec(fills));
 }
 
 fn paint_group_overlays(app: &PdfCraftApp, ui: &egui::Ui, tab_rects: &[(StripTab, egui::Rect)]) -> Vec<(TabGroupId, egui::Rect)> {

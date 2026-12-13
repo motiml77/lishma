@@ -138,6 +138,28 @@ fn open_lines_up_with_the_document_tab_when_a_file_is_open() {
     assert!((open.center().y - tab.center().y).abs() <= 1.0, "Open {open:?} is off the tab {tab:?}");
 }
 
+/// The open documents have a row of their own: under the title bar and the mode bar, above the pages, each tab
+/// apart from its neighbour so every document reads as an item of its own.
+#[test]
+fn document_tabs_stand_apart_in_a_row_under_the_mode_bar() {
+    let h = harness(|app| {
+        for name in ["first.pdf", "second.pdf", "third.pdf"] {
+            app.open_bytes(&egui::Context::default(), name, None, FIXTURE.to_vec()).unwrap();
+        }
+    });
+    let tab = |name| h.get_by_role_and_label(egui::accesskit::Role::Tab, name).rect();
+    let (first, second, third) = (tab("first.pdf"), tab("second.pdf"), tab("third.pdf"));
+    let home = h.get_by_role_and_label(egui::accesskit::Role::Button, "Home").rect();
+    let mode =
+        h.get_all_by_role_and_label(egui::accesskit::Role::Tab, "All tools").map(|n| n.rect()).reduce(|a, b| if a.top() <= b.top() { a } else { b });
+    let mode = mode.expect("a mode tab");
+    assert!(home.bottom() <= mode.top(), "Home {home:?} stays in the title bar, above the modes {mode:?}");
+    assert!(first.top() >= mode.bottom(), "the document tab {first:?} is under the modes {mode:?}");
+    assert!(first.right() < second.left() && second.right() < third.left(), "the tabs stand apart: {first:?}, {second:?}, {third:?}");
+    let page = h.state().views[2].viewport_rect();
+    assert!(third.bottom() <= page.top(), "the tabs {third:?} are above the pages {page:?}");
+}
+
 /// Starting the app makes its Home and navigation rail icons available to the renderer.
 #[test]
 fn app_start_registers_its_icons() {
@@ -2615,16 +2637,18 @@ fn home_recent_context_menu_reveals_the_target_without_opening_or_removing_it() 
 }
 
 #[test]
-fn unused_document_tab_space_moves_and_maximizes_the_integrated_window() {
-    unused_document_tab_space_moves_and_zooms_the_window(craft::window::policy::Os::Windows);
+fn unused_title_bar_space_moves_and_maximizes_the_integrated_window() {
+    unused_title_bar_space_moves_and_zooms_the_window(craft::window::policy::Os::Windows);
 }
 
 #[test]
-fn unused_document_tab_space_moves_and_zooms_the_macos_inset_window() {
-    unused_document_tab_space_moves_and_zooms_the_window(craft::window::policy::Os::Mac);
+fn unused_title_bar_space_moves_and_zooms_the_macos_inset_window() {
+    unused_title_bar_space_moves_and_zooms_the_window(craft::window::policy::Os::Mac);
 }
 
-fn unused_document_tab_space_moves_and_zooms_the_window(os: craft::window::policy::Os) {
+/// The document tabs have a row of their own under the mode bar, so the title bar's free space between Home
+/// and its buttons is what moves the window; the free space of the documents row is not a title bar.
+fn unused_title_bar_space_moves_and_zooms_the_window(os: craft::window::policy::Os) {
     use craft::ui::testing::windows::set_os;
     use craft::window::policy::{self, Backend, Desktop, Runtime, TitleBarPref, WindowKind};
     let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).with_step_dt(1.0 / 60.0).build_eframe(|cc| {
@@ -2637,26 +2661,39 @@ fn unused_document_tab_space_moves_and_zooms_the_window(os: craft::window::polic
         crate::control::new_app()
     });
     h.run_steps(6);
-    let strip = h.get_by_label("Documents").rect();
-    let open = h.get_by_label("Open…").rect();
-    let empty = egui::pos2((open.right() + strip.right()) / 2.0, strip.center().y);
-    assert!(strip.contains(empty) && !open.contains(empty));
-    let button = |pressed| egui::Event::PointerButton { pos: empty, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    let home = h.get_by_role_and_label(egui::accesskit::Role::Button, "Home").rect();
+    let community = h.get_by_role_and_label(egui::accesskit::Role::Button, "Discord").rect();
+    let empty = egui::pos2((home.right() + community.left()) / 2.0, home.center().y);
+    assert!(!home.contains(empty) && !community.contains(empty));
+    let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
     h.hover_at(empty);
     h.run_steps(1);
     for _ in 0..2 {
-        support::input::one_frame(&mut h, [button(true)]);
-        support::input::one_frame(&mut h, [button(false)]);
+        support::input::one_frame(&mut h, [button(empty, true)]);
+        support::input::one_frame(&mut h, [button(empty, false)]);
     }
     let commands = &h.output().viewport_output[&egui::ViewportId::ROOT].commands;
     assert!(
         commands.contains(&egui::ViewportCommand::Maximized(true)),
-        "title gap at {empty:?}, strip {strip:?}, Open {open:?}, emitted {commands:?}"
+        "title gap at {empty:?}, Home {home:?}, Discord {community:?}, emitted {commands:?}"
     );
     h.run_steps(4);
-    support::input::one_frame(&mut h, [button(true)]);
+    support::input::one_frame(&mut h, [button(empty, true)]);
     support::input::one_frame(&mut h, [egui::Event::PointerMoved(empty + egui::vec2(20.0, 0.0))]);
     assert!(h.output().viewport_output[&egui::ViewportId::ROOT].commands.contains(&egui::ViewportCommand::StartDrag));
+    support::input::one_frame(&mut h, [button(empty + egui::vec2(20.0, 0.0), false)]);
+    h.run_steps(4);
+
+    let strip = h.get_by_label("Documents").rect();
+    let open = h.get_by_label("Open…").rect();
+    let row_gap = egui::pos2((open.right() + strip.right()) / 2.0, strip.center().y);
+    assert!(strip.contains(row_gap) && !open.contains(row_gap) && row_gap.y > home.bottom());
+    h.hover_at(row_gap);
+    h.run_steps(1);
+    support::input::one_frame(&mut h, [button(row_gap, true)]);
+    support::input::one_frame(&mut h, [egui::Event::PointerMoved(row_gap + egui::vec2(20.0, 0.0))]);
+    let commands = &h.output().viewport_output[&egui::ViewportId::ROOT].commands;
+    assert!(!commands.contains(&egui::ViewportCommand::StartDrag), "the documents row moved the window: {commands:?}");
 }
 
 /// #8999: the reader, rather than the zoom spin button, gets keys after a click beside a page.
