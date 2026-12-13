@@ -663,6 +663,28 @@ fn localized_shortcuts_update_immediately_and_keep_command_ids_and_key_bindings(
     assert!(palette_open(&h), "the localized Strg+K display still binds Ctrl+K");
 }
 
+/// A control bound to a command (the mode bar's Save) is named in the interface language, as its menu row is, and
+/// again in English once English is chosen back.
+#[test]
+fn command_buttons_are_named_in_the_interface_language() {
+    if crate::support::skip_without_catalogs("command_buttons_are_named_in_the_interface_language") {
+        return;
+    }
+    let named = |h: &Harness<'static, PdfCraftApp>, label: &str| h.query_all_by_label(label).next().is_some();
+    let mut h = harness();
+    assert!(named(&h, "Save"), "Save is named in English");
+    h.set_option("language", "de").unwrap();
+    h.run_steps(3);
+    // The frames above made German the drawing language of this thread.
+    let german = pdfcraft_ui_egui::i18n::menu_label("file.save", "Save");
+    assert_ne!(german, "Save", "the catalogs translate Save");
+    assert!(named(&h, &german), "Save is named {german:?} in German");
+    assert!(!named(&h, "Save"), "no control keeps the English name");
+    h.set_option("language", "en").unwrap();
+    h.run_steps(3);
+    assert!(named(&h, "Save"), "back in English");
+}
+
 /// Searching by the stable command id works in a translated interface: the id is typed into the open palette
 /// and Enter runs the match. The port's palette does not take a typed query yet (the `palette` option only opens it).
 #[ignore = "known gap of the egui-to-craft port: see docs/port-known-gaps.md"]

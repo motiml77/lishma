@@ -2,7 +2,7 @@
 //! menu-only id, and one [`CommandState`] row per command, so the menus, the palette and the shortcuts read one
 //! enabled, checked and hint rule.
 
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 
 use craft::keymap::{Key, Mods};
 use craft::menu::Chord;
@@ -130,6 +130,43 @@ pub(crate) fn shared_catalog(mac: bool) -> Option<AppCatalog> {
     cell.get_or_init(|| catalog(mac).ok()).clone()
 }
 
+/// The catalogs already labelled in an interface language other than English, by platform and language code.
+static LOCALIZED: Mutex<Vec<((bool, &'static str), AppCatalog)>> = Mutex::new(Vec::new());
+
+/// The catalog a frame runs on: [`shared_catalog`]'s rows labelled as the menus label them in the current interface
+/// language, so a control bound to a command (its tooltip and accessible name) reads in that language. The English
+/// label stays an alias, so search still finds a command by it. Built once per platform and language; in English it
+/// is the shared catalog.
+pub(crate) fn frame_catalog(mac: bool) -> Option<AppCatalog> {
+    let shared = shared_catalog(mac)?;
+    let lang = crate::i18n::current();
+    if lang == crate::i18n::Lang::EN {
+        return Some(shared);
+    }
+    let key = (mac, lang.code());
+    let mut built = LOCALIZED.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some((_, catalog)) = built.iter().find(|(k, _)| *k == key) {
+        return Some(catalog.clone());
+    }
+    let defs = shared.defs().iter().map(localized).collect();
+    // A generation of its own for each language, so the keymap is rebuilt with the new labels.
+    let index = crate::i18n::Lang::all().position(|l| l == lang).and_then(|i| u64::try_from(i).ok()).unwrap_or(0);
+    let catalog = AppCatalog::new(defs, u64::from(mac) + 2 * (index + 1)).ok()?;
+    built.push((key, catalog.clone()));
+    Some(catalog)
+}
+
+/// `def` labelled as the menus label it in the current language, its English label kept as an alias.
+fn localized(def: &CommandDef) -> CommandDef {
+    let mut def = def.clone();
+    let label = crate::i18n::menu_label(&def.command.id, &def.label);
+    if label != def.label {
+        let english = std::mem::replace(&mut def.label, label);
+        def.aliases.push(english);
+    }
+    def
+}
+
 /// The command state for this frame: the gate, the catalog and a state row for every command. The rows go into the
 /// app's tracked states (`PdfCraftApp::command_states`) only when one changed, so the runtime reads them again only then.
 pub(crate) fn command_input(app: &mut PdfCraftApp, ctx: &egui::Context) -> CommandInput {
@@ -143,7 +180,7 @@ pub(crate) fn command_input(app: &mut PdfCraftApp, ctx: &egui::Context) -> Comma
     let organize = app.active.and_then(|i| app.views.get(i)).is_some_and(|v| v.organize);
     let reads_clipboard = !organize && !app.is_preparing();
     let mut input = CommandInput::new().gate(CommandGate::new(gated, |gated, _| !*gated)).paste_reads_clipboard(reads_clipboard);
-    if let Some(catalog) = shared_catalog(super::mac_shortcuts(ctx)) {
+    if let Some(catalog) = frame_catalog(super::mac_shortcuts(ctx)) {
         input = input.catalog(catalog);
     }
     let mut commands: Vec<CommandRef> = engine::COMMANDS.iter().map(|s| CommandRef::new(s.id)).collect();
