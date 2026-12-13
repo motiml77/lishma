@@ -2721,3 +2721,515 @@ calendar weekday	We	ד׳
 	This document's script is asking	הסקריפט של מסמך זה שואל
 	Document: {name}	מסמך: {name}
 	This request comes from the document, not PdfCraft. Only enter a password if you trust this document.	בקשה זו מגיעה מהמסמך, לא מ-PdfCraft. הזינו סיסמה רק אם אתם סומכים על מסמך זה.
+# Added in lishma: strings the upstream catalog did not translate yet.
+	+ Dictionary	+ מילון
+	-45°	-45°
+	45°	45°
+	; cancelled — {n} files were not run	; בוטל — {n} קבצים לא עובדו
+	; {n} files already had text	; ב־{n} קבצים כבר היה טקסט
+	A 3×3 median filter against scan speckle	מסנן חציון 3×3 נגד כתמי סריקה
+	A CMap maps a character code to a CID above 65535	מפת CMap ממפה קוד תו ל־CID שגדול מ־65535
+	A document script couldn't run: {detail}	לא ניתן היה להריץ סקריפט של המסמך: {detail}
+	A form field has text that can't be kept yet.	בשדה טופס יש טקסט שעדיין לא ניתן לשמור.
+	A graphics state has a halftone phase (HTP)	למצב גרפי יש פאזת רשת (HTP)
+	A graphics state has a rendering intent that isn't a name	למצב גרפי יש כוונת עיבוד (rendering intent) שאינה שם
+	A graphics state has a transfer function (TR)	למצב גרפי יש פונקציית העברה (TR)
+	A graphics state has a transfer function (TR2) other than Default	למצב גרפי יש פונקציית העברה (TR2) שאינה Default
+	A graphics state has the rendering intent {}, which isn't a standard one	למצב גרפי יש כוונת העיבוד {}, שאינה תקנית
+	A graphics state uses the blend mode {}, which ISO 32000-1 doesn't define	מצב גרפי משתמש במצב המיזוג {}, שאינו מוגדר ב־ISO 32000-1
+	A halftone has a HalftoneName	לרשת (halftone) יש HalftoneName
+	A halftone has a transfer function, which only a non-primary colorant's halftone may have	לרשת יש פונקציית העברה, ורק לרשת של צבען שאינו ראשי מותר שתהיה כזו
+	A halftone has type {}: only types 1 and 5 are allowed	לרשת יש סוג {}: מותרים רק סוגים 1 ו־5
+	A halftone's HalftoneType is missing or isn't an integer	ה־HalftoneType של רשת חסר או שאינו מספר שלם
+	A name is longer than 127 bytes	שם ארוך מ־127 בתים
+	A placed signature is a comment until it is locked: anyone with a PDF editor can move or remove it. Locking makes your Fill & Sign text, marks and signatures part of the page.	חתימה שמוקמה היא הערה עד שהיא ננעלת: כל מי שיש לו עורך PDF יכול להזיז או להסיר אותה. הנעילה הופכת את הטקסט, הסימונים והחתימות של „מילוי וחתימה” לחלק מהעמוד.
+	A real number is outside ±3.403 × 10³⁸, or nonzero but within ±1.175 × 10⁻³⁸	מספר ממשי נמצא מחוץ לטווח ±3.403 × 10³⁸, או שהוא שונה מאפס אך בתוך ±1.175 × 10⁻³⁸
+	A run numbers at most {n} files.	הרצה אחת ממספרת {n} קבצים לכל היותר.
+	A script edited here can be at most 256 KiB long; that change wasn't made.	סקריפט שנערך כאן יכול להיות באורך 256 KiB לכל היותר; השינוי לא בוצע.
+	A string is longer than 32767 bytes	מחרוזת ארוכה מ־32767 בתים
+	AVG CONFIDENCE	ביטחון ממוצע
+	Accept	אישור
+	Accept entire page	אישור העמוד כולו
+	Accept or reject the OCR review of the other document before running OCR here	יש לאשר או לדחות את בדיקת ה־OCR של המסמך האחר לפני הרצת OCR כאן
+	Accessibility results	תוצאות נגישות
+	Action	פעולה
+	Action name	שם הפעולה
+	Add 3D model	הוספת מודל תלת־ממדי
+	Add Bates Numbering to Files	הוספת מספור Bates לקבצים
+	Add Bates numbering to files…	הוספת מספור Bates לקבצים…
+	Add a line filled in when the stamp is placed	הוספת שורה שתמולא בעת מיקום החותמת
+	Add a page from template {name}	הוספת עמוד מהתבנית {name}
+	Add a paper size of your own to the list	הוספת גודל נייר משלך לרשימה
+	Add a second engine's reading when the first is unsure	הוספת הקריאה של מנוע שני כשהראשון אינו בטוח
+	Add printer marks…	הוספת סימני דפוס…
+	Add tab to group	הוספת הלשונית לקבוצה
+	Add tab to new group	הוספת הלשונית לקבוצה חדשה
+	Add the files to number.	יש להוסיף את הקבצים למספור.
+	Added text frame	נוספה מסגרת טקסט
+	Agents reach the open window through pdfcraft-cli mcp, on the Control Port (0: any free port).	סוכנים ניגשים לחלון הפתוח דרך pdfcraft-cli mcp, ביציאת הבקרה (0: כל יציאה פנויה).
+	All marks	כל הסימנים
+	Always read with both engines and merge the words	קריאה תמיד בשני המנועים ומיזוג המילים
+	An integer is outside the 32-bit range	מספר שלם נמצא מחוץ לטווח של 32 סיביות
+	Answer	תשובה
+	Are you Sure you want to delete these {n} pages?	האם למחוק את {n} העמודים האלה?
+	Are you Sure you want to delete this page?	האם למחוק את העמוד הזה?
+	At most (MB)	לכל היותר (MB)
+	Auto-rotate	סיבוב אוטומטי
+	Background removal	הסרת רקע
+	Beside each original	לצד כל קובץ מקור
+	Binarize	המרה לשחור־לבן
+	Black and white (binarize)	שחור־לבן (בינאריזציה)
+	Bleed marks	סימני גלישה
+	Bold is determined by the selected document font	ההדגשה נקבעת לפי גופן המסמך שנבחר
+	Bookmark	סימנייה
+	Border	מסגרת
+	Border colour	צבע המסגרת
+	Border opacity	אטימות המסגרת
+	Border shape	צורת המסגרת
+	Border:	מסגרת:
+	Both engines, combined as the Strategy says	שני המנועים, משולבים לפי האסטרטגיה
+	Bottom margin	שוליים תחתונים
+	Box edge marks: bleed has one tick, trim has two, and art has three.	סימני קצוות התיבות: לגלישה יש קו אחד, לחיתוך שניים ולתיבת האמנות שלושה.
+	Built-in	מובנה
+	By name at time, date	מאת שם, בשעה ובתאריך
+	By the standard device formulas; profiles are not applied.	לפי נוסחאות ההתקן התקניות; פרופילים אינם מוחלים.
+	CMYK	CMYK
+	CONFIDENCE	ביטחון
+	Calculation	חישוב
+	Calculation order links	קישורי סדר החישוב
+	Camera image	תמונת מצלמה
+	Cancel drawing	ביטול השרטוט
+	Cancel re-read	ביטול הקריאה החוזרת
+	Cancelled — {n} words were read on {m} of {t} pages; the rest were not read	בוטל — נקראו {n} מילים ב־{m} מתוך {t} עמודים; השאר לא נקראו
+	Card size	גודל הכרטיס
+	Certificate chain	שרשרת האישורים
+	Certificate details	פרטי האישור
+	Change marked text	שינוי הטקסט המסומן
+	Changes here apply to all {n} selected comments	השינויים כאן חלים על כל {n} ההערות שנבחרו
+	Check for updates when PdfCraft starts	בדיקת עדכונים בעת הפעלת PdfCraft
+	Checking Options ({on} of {all} in all categories)	אפשרויות בדיקה ({on} מתוך {all} בכל הקטגוריות)
+	Choices	אפשרויות בחירה
+	Choose a folder for the numbered copies	בחירת תיקייה לעותקים הממוספרים
+	Choose a photo	בחירת תמונה
+	Choose where the number goes.	יש לבחור היכן יופיע המספר.
+	Cleaning up scans	ניקוי סריקות
+	Cleans up the scanned pictures in place: recognized text, comments and links on the pages stay as they are.	מנקה את התמונות הסרוקות במקומן: טקסט מזוהה, הערות וקישורים בעמודים נשארים כמות שהם.
+	Click a word to inspect it; drag a rectangle to re-read part of the page	יש ללחוץ על מילה כדי לבדוק אותה; גרירת מלבן קוראת מחדש חלק מהעמוד
+	Close comment pop-up	סגירת החלון הקופץ של ההערה
+	Close group	סגירת הקבוצה
+	Close other tabs	סגירת שאר הלשוניות
+	Close tabs to the right	סגירת הלשוניות שאחריה
+	Code set	ערכת קודים
+	Colour bars	פסי צבע
+	Columns and rows must each be 1 to 99.	מספר העמודות והשורות צריך להיות בין 1 ל־99.
+	Comb characters:	תווי מסרק:
+	Combine engines	שילוב מנועים
+	Comment under the pointer	ההערה שמתחת לסמן
+	Comments and form fields	הערות ושדות טופס
+	Comments of this kind have no tool to set defaults for	להערות מסוג זה אין כלי שאפשר לקבוע לו ברירות מחדל
+	Comments: {n}	הערות: {n}
+	Complete	סיום
+	Confidence weighted	משוקלל לפי ביטחון
+	Convert colours	המרת צבעים
+	Convert colours…	המרת צבעים…
+	Convert to	המרה אל
+	Copies beside the originals need a name ending, so they don't replace them.	עותקים לצד המקור צריכים סיומת שם, כדי שלא יחליפו אותו.
+	Copy comment	העתקת ההערה
+	Copy comments	העתקת ההערות
+	Copy field into grid	העתקת השדה לרשת
+	Copy into Grid	העתקה לרשת
+	Copy into Grid…	העתקה לרשת…
+	Copy name ending	סיומת שם לעותק
+	Copy version info	העתקת פרטי הגרסה
+	Corners	פינות
+	Correct recognized text…	תיקון טקסט מזוהה…
+	Corrected text	טקסט מתוקן
+	Corrected text (Enter commits)	טקסט מתוקן (Enter מאשר)
+	Couldn't download the text recognition models: {e}	לא ניתן היה להוריד את מודלי זיהוי הטקסט: {e}
+	Create PDF from Images	יצירת PDF מתמונות
+	Creep:	הסטה פנימית (creep):
+	Custom calculation script:	סקריפט חישוב מותאם אישית:
+	Custom properties	מאפיינים מותאמים אישית
+	Custom stamp	חותמת מותאמת אישית
+	Custom stamps	חותמות מותאמות אישית
+	Custom text	טקסט מותאם אישית
+	Custom zoom (%)	זום מותאם אישית (%)
+	Custom…	מותאם אישית…
+	DPI	DPI
+	Delete comments	מחיקת ההערות
+	Delete page?	למחוק את העמוד?
+	Denoise	הפחתת רעש
+	Deskew	יישור הטיה
+	Despeckle	הסרת כתמים
+	Detecting paper…	מזהה את הנייר…
+	Differences	הבדלים
+	Digital IDs	זהויות דיגיטליות
+	Digits	ספרות
+	Document view	תצוגת מסמך
+	Downloaded measurements.	המדידות הורדו.
+	Downloading the text recognition models…	מוריד את מודלי זיהוי הטקסט…
+	Drop to add the files	יש לשחרר כדי להוסיף את הקבצים
+	Drop to open the files	יש לשחרר כדי לפתוח את הקבצים
+	Duplicate tab	שכפול הלשונית
+	ENGINE · STRATEGY	מנוע · אסטרטגיה
+	Edge shadow removal	הסרת צל בשוליים
+	Edit attachment description	עריכת תיאור הקובץ המצורף
+	Edit description	עריכת התיאור
+	Edit toolbar	עריכת סרגל הכלים
+	Editable text	טקסט שניתן לעריכה
+	Engine	מנוע
+	Enhance	שיפור
+	Enhance Scanned File	שיפור קובץ סרוק
+	Enhance scanned file…	שיפור קובץ סרוק…
+	Enhancing scans… image {d} of {t}	משפר סריקות… תמונה {d} מתוך {t}
+	Enter valid page numbers	יש להזין מספרי עמודים תקינים
+	Esc leaves full screen	Esc יוצא ממסך מלא
+	Evens out the paper so a grey or yellowed background turns white, and darkens faint strokes. 0 is off.	מאחיד את הנייר כך שרקע אפור או מצהיב הופך ללבן, ומכהה קווים חלשים. 0 פירושו כבוי.
+	Exit	יציאה
+	Exporting	ייצוא
+	F8: next word to review; Shift+F8 goes back	F8: המילה הבאה לבדיקה; Shift+F8 חוזר אחורה
+	Figure	איור
+	Files	קבצים
+	Files, numbered in this order	קבצים, ממוספרים בסדר הזה
+	Fill opacity	אטימות המילוי
+	Filters	מסננים
+	First page	עמוד ראשון
+	Fix hairlines…	תיקון קווים דקים מדי…
+	Force OCR (override skip options)	אילוץ OCR (עקיפת אפשרויות הדילוג)
+	Form mode	מצב טופס
+	Frame	מסגרת
+	From page	מעמוד
+	Full screen fills the screen with one page at a time	מסך מלא ממלא את המסך בעמוד אחד בכל פעם
+	Full screen mode with menu bar	מצב מסך מלא עם שורת תפריטים
+	Group name	שם הקבוצה
+	HIGH (>= 90%)	גבוה (90% ומעלה)
+	Header and footer text	טקסט הכותרת העליונה והתחתונה
+	Held for a capture	בהמתנה לצילום
+	Hide template {name}	הסתרת התבנית {name}
+	Highlight Style	סגנון ההדגשה
+	Horizontal offset from centre	היסט אופקי מהמרכז
+	Image optimization	מיטוב תמונות
+	Image resolution	רזולוציית תמונה
+	Import bookmarks	ייבוא סימניות
+	In a bar at the top	בסרגל בחלק העליון
+	In a folder I choose	בתיקייה שאבחר
+	In multiple files: a file with any text is its own skipped bucket, and nothing is written for it	בכמה קבצים: קובץ שיש בו טקסט כלשהו הוא קבוצת דילוג משלו, ולא נכתב עבורו דבר
+	In the rail	בסרגל הניווט
+	Inherit Zoom	ירושת זום
+	Invert middle-button drag	היפוך גרירה בלחצן האמצעי
+	Italic is determined by the selected document font	הנטייה נקבעת לפי גופן המסמך שנבחר
+	Its certificate chains to {} in the trust list “{}”.	שרשרת האישורים שלה מגיעה אל {} ברשימת האמון „{}”.
+	Its {standard} identification couldn't be kept, so the file no longer says it conforms to {standard}.	לא ניתן היה לשמור את זיהוי ה־{standard} שלו, ולכן הקובץ כבר אינו מצהיר שהוא תואם ל־{standard}.
+	Its {standard} identification was written back on its own.	זיהוי ה־{standard} שלו נכתב מחדש בנפרד.
+	Keep editable	שמירה כניתן לעריכה
+	LOW (< 70%)	נמוך (מתחת ל־70%)
+	LOW-CONFIDENCE WORDS	מילים בביטחון נמוך
+	Last page	עמוד אחרון
+	Left margin	שוליים שמאליים
+	Let AI agents use this window	מתן גישה לחלון זה לסוכני AI
+	Lightens shadows along the edges of the scan, such as a book's gutter or a copier's dark border	מבהיר צללים לאורך קצוות הסריקה, כמו שדרת ספר או שוליים כהים של מכונת צילום
+	Limit characters:	הגבלת תווים:
+	Line Style	סגנון קו
+	Line Thickness	עובי קו
+	Line ending {n}	סיום קו {n}
+	Line opacity	אטימות הקו
+	Line weight	עובי קו
+	Lines drawn inside Type 3 glyphs and tiling patterns; off by default.	קווים שמצוירים בתוך גליפים של Type 3 ובתבניות ריצוף; כבוי כברירת מחדל.
+	Link Type	סוג הקישור
+	Lock and save	נעילה ושמירה
+	Lock into the page when saving	נעילה לתוך העמוד בעת השמירה
+	Lock now	נעילה עכשיו
+	Lock your signature into the page?	לנעול את החתימה שלך לתוך העמוד?
+	Look	מראה
+	MEDIUM (70-89%)	בינוני (70-89%)
+	Mark the selected text instead	סימון הטקסט שנבחר במקום זאת
+	Mark this page as reviewed (Ctrl+T)	סימון העמוד הזה כנבדק (Ctrl+T)
+	Marked content	תוכן מסומן
+	Measure diameter	מדידת קוטר
+	Measure radius	מדידת רדיוס
+	Measuring…	מודד…
+	Metadata stream {object} writes the namespace {namespace} with the prefix {written}, not {prefix}	זרם המטא־נתונים {object} כותב את מרחב השמות {namespace} עם הקידומת {written}, ולא {prefix}
+	Metadata stream {object} writes the namespace {namespace} without a prefix, not with {prefix}	זרם המטא־נתונים {object} כותב את מרחב השמות {namespace} בלי קידומת, ולא עם {prefix}
+	Modes	מצבים
+	Move comment pop-up	הזזת החלון הקופץ של ההערה
+	Move comments	הזזת ההערות
+	Move to another group	העברה לקבוצה אחרת
+	Moves each sheet's pages toward the fold by this much more than the sheet outside it, so the margins match once the booklet is folded and trimmed.	מזיז את עמודי כל גיליון לכיוון הקיפול במרחק זה יותר מהגיליון שמחוצה לו, כך שהשוליים יתאימו אחרי קיפול החוברת וחיתוכה.
+	My stamps	החותמות שלי
+	Narrower than	דקים מ־
+	New group	קבוצה חדשה
+	New tab in group	לשונית חדשה בקבוצה
+	New width	רוחב חדש
+	Next uncertain	הלא־ודאי הבא
+	No free file name for {name}	אין שם קובץ פנוי עבור {name}
+	No matches to replace	אין התאמות להחלפה
+	No scanned pages were cleaned up.	לא נוקו עמודים סרוקים.
+	Not replaced: {why}	לא הוחלף: {why}
+	Nothing replaced	לא הוחלף דבר
+	Nothing was numbered: {reason}	דבר לא מוספר: {reason}
+	Numbered copies are written; the original files are not changed.	העותקים הממוספרים נכתבים; קובצי המקור אינם משתנים.
+	OCR complete — no text recognized on this page.	ה־OCR הסתיים — לא זוהה טקסט בעמוד זה.
+	OCR options	אפשרויות OCR
+	Office documents	מסמכי Office
+	Only text fields and check boxes with one export value can be copied into a grid	רק שדות טקסט ותיבות סימון עם ערך ייצוא אחד ניתנים להעתקה לרשת
+	Only web (http, https) and email addresses open, and PdfCraft asks first, as for other links.	רק כתובות אינטרנט (http, https) וכתובות דוא״ל נפתחות, ו־PdfCraft שואל קודם, כמו בקישורים אחרים.
+	Open comment pop-up	פתיחת החלון הקופץ של ההערה
+	Open web and email addresses written in the page text	פתיחת כתובות אינטרנט ודוא״ל שכתובות בטקסט העמוד
+	Opening {name}…	פותח את {name}…
+	Operation:	פעולה:
+	Optimizing	מיטוב
+	Optimizing… reading page {d} of {t}	מבצע מיטוב… קורא עמוד {d} מתוך {t}
+	Optimizing… reading the pages	מבצע מיטוב… קורא את העמודים
+	Original: {n} pages. Replacement: pages {a} to {b} of {m}.	מקור: {n} עמודים. החלפה: עמודים {a} עד {b} מתוך {m}.
+	Otherwise, ask on the first save after a signature is placed	אחרת, לשאול בשמירה הראשונה אחרי מיקום חתימה
+	Output folder	תיקיית פלט
+	Overlay text source	מקור טקסט הכיסוי
+	PAGE	עמוד
+	PDF/A and PDF/UA	PDF/A ו־PDF/UA
+	PDF/A problems	בעיות PDF/A
+	Page Setup…	הגדרת עמוד…
+	Page actions	פעולות עמוד
+	Page content	תוכן העמוד
+	Page information	פרטי העמוד
+	Page length	אורך בעמוד
+	Page navigation controls	פקדי ניווט בעמודים
+	Page navigation controls moved to the rail	פקדי הניווט בעמודים הועברו לסרגל הניווט
+	Page navigation controls moved to the top bar	פקדי הניווט בעמודים הועברו לסרגל העליון
+	Page number format	תבנית מספר העמוד
+	Page setup dialog is not available on this system.	חלון הגדרת העמוד אינו זמין במערכת זו.
+	Page verified	העמוד אומת
+	Page {pages}	עמוד {pages}
+	Page {page} holds more content than PdfCraft can read: part of it isn't drawn, and only part of its text can be found or copied.	בעמוד {page} יש יותר תוכן ממה ש־PdfCraft יכול לקרוא: חלק ממנו אינו מצויר, ורק חלק מהטקסט שלו ניתן למציאה או להעתקה.
+	Page {page}: {reading} {label}	עמוד {page}: {reading} {label}
+	Page {page}: {reason}	עמוד {page}: {reason}
+	Page {page}: {what}.	עמוד {page}: {what}.
+	Page {} has a boundary smaller than 3 or larger than 14400 units	לעמוד {} יש גבול קטן מ־3 או גדול מ־14400 יחידות
+	Page {} has transparency but no device-independent blending colour space or PDF/A output intent	בעמוד {} יש שקיפות אך אין מרחב צבע מיזוג שאינו תלוי התקן או פרופיל פלט של PDF/A
+	Pages to read	עמודים לקריאה
+	Pages with renderable text are left alone and reported as skipped	עמודים עם טקסט שניתן לעיבוד נשארים כמות שהם ומדווחים כמדולגים
+	Pages {pages}	עמודים {pages}
+	Panning or auto-scrolling with the middle (wheel) button moves the page the other way.	הזזה או גלילה אוטומטית בלחצן האמצעי (הגלגלת) מזיזה את העמוד בכיוון ההפוך.
+	Paste comments	הדבקת ההערות
+	Paste field	הדבקת השדה
+	Pattern strokes	קווי תבניות
+	PdfCraft's checks found no problems for {level}. This is not a validator result.	הבדיקות של PdfCraft לא מצאו בעיות עבור {level}. זו אינה תוצאה של כלי אימות.
+	PdfCraft's checks now find no problems for {level}. This is not a validator result. Save to keep the changes.	הבדיקות של PdfCraft כבר אינן מוצאות בעיות עבור {level}. זו אינה תוצאה של כלי אימות. יש לשמור כדי לשמר את השינויים.
+	Picture	תמונה
+	Pictures	תמונות
+	Pictures too	גם תמונות
+	Pin tab	הצמדת הלשונית
+	Prepare grouped text	הכנת טקסט מקובץ
+	Preserve black	שימור השחור
+	Previous uncertain	הלא־ודאי הקודם
+	Primary only	ראשי בלבד
+	Print area…	אזור ההדפסה…
+	Print colours as black	הדפסת הצבעים כשחור
+	Prints the pages as pure black and white pictures: everything that isn't white comes out solid black, with no grey screen.	מדפיס את העמודים כתמונות שחור־לבן טהורות: כל מה שאינו לבן יוצא שחור מלא, בלי רשת אפורה.
+	RGB	RGB
+	ROVER vote	הצבעת ROVER
+	Re-OCR entire page	OCR מחדש לכל העמוד
+	Re-OCR this region	OCR מחדש לאזור זה
+	Re-reading the page…	קורא את העמוד מחדש…
+	Re-reading the region…	קורא את האזור מחדש…
+	Read {n} words on {m} of {t} pages	נקראו {n} מילים ב־{m} מתוך {t} עמודים
+	Reading the drawing for snapping…	קורא את השרטוט לצורך הצמדה…
+	Reads pages and files even where the skip options would leave them alone	קורא עמודים וקבצים גם כשאפשרויות הדילוג היו משאירות אותם כמות שהם
+	Real distance	מרחק אמיתי
+	Recognized text	טקסט מזוהה
+	Recognized text applied ({n} words, one undoable step)	הטקסט המזוהה הוחל ({n} מילים, צעד אחד שניתן לבטל)
+	Recognizing text	מזהה טקסט
+	Redacted area	אזור מושחר
+	Registration marks	סימני רישום
+	Reject	דחייה
+	Reject entire page	דחיית העמוד כולו
+	Remove from group	הסרה מהקבוצה
+	Remove printer marks	הסרת סימני דפוס
+	Remove scan speckle	הסרת כתמי סריקה
+	Removes isolated dark specks such as dust and scanner noise. The only filter black and white scans take.	מסיר כתמים כהים בודדים כמו אבק ורעש של הסורק. המסנן היחיד שסריקות שחור־לבן מקבלות.
+	Rename “{name}”	שינוי השם של „{name}”
+	Replace all	החלפת הכול
+	Replace it	החלפה
+	Replaced {n} on {pages}	הוחלפו {n} ב{pages}
+	Replaces this header and footer, and no other.	מחליף את הכותרת העליונה והתחתונה הזו, ולא אחרת.
+	Replace…	החלפה…
+	Right margin	שוליים ימניים
+	Room on each side	מרווח בכל צד
+	Rotation presets	הגדרות סיבוב קבועות
+	Rulers	סרגלי מידה
+	Rules	כללים
+	Run OCR	הרצת OCR
+	Same as text	כמו הטקסט
+	Sauvola binarization: ink to black, paper to white	בינאריזציית Sauvola: דיו לשחור, נייר ללבן
+	Save and Rename	שמירה ושינוי שם
+	Save as image…	שמירה כתמונה…
+	Save changes to “{name}” before quitting?	לשמור את השינויים ב„{name}” לפני היציאה?
+	Save copies	שמירת עותקים
+	Saved measurements: {n}	מדידות שמורות: {n}
+	Saved signatures	חתימות שמורות
+	Search for	חיפוש
+	Select a word on the page to inspect it	יש לבחור מילה בעמוד כדי לבדוק אותה
+	Select one field to copy it into a grid	יש לבחור שדה אחד כדי להעתיק אותו לרשת
+	Select the text it should mark first	יש לבחור תחילה את הטקסט שעליו לסמן
+	Selected area (page {page}, {size})	האזור שנבחר (עמוד {page}, {size})
+	Selected link	הקישור שנבחר
+	Selected object	האובייקט שנבחר
+	Selected objects	האובייקטים שנבחרו
+	Selects paper size and orientation from the printer driver. For paper tray, print quality or other driver defaults, use Properties…	בוחר את גודל הנייר והכיוון ממנהל ההתקן של המדפסת. למגש נייר, איכות הדפסה או ברירות מחדל אחרות של מנהל ההתקן, יש להשתמש במאפיינים…
+	Separation colour spaces named {} differ in their alternate space or tint transform	מרחבי צבע Separation בשם {} נבדלים במרחב החלופי או בהמרת הגוון שלהם
+	Several files have the same name, so their results would overwrite each other; nothing was written: {list}	לכמה קבצים יש אותו שם, ולכן התוצאות שלהם היו דורסות זו את זו; דבר לא נכתב: {list}
+	Shift+F8: the previous word to review	Shift+F8: המילה הקודמת לבדיקה
+	Show art, trim and bleed boxes	הצגת תיבות האמנות, החיתוך והגלישה
+	Show form field reminder	הצגת תזכורת לשדות טופס
+	Show or hide toolbars and panels	הצגה או הסתרה של סרגלי כלים וחלוניות
+	Show tab numbers	הצגת מספרי הלשוניות
+	Show template {name}	הצגת התבנית {name}
+	Show/Hide	הצגה/הסתרה
+	Signature added. Others can move it until it's locked.	החתימה נוספה. אחרים יכולים להזיז אותה עד שהיא ננעלת.
+	Signature photo	תמונת חתימה
+	Signature preview	תצוגה מקדימה של החתימה
+	Skip	דילוג
+	Skip files that already have text	דילוג על קבצים שכבר יש בהם טקסט
+	Skip pages that already have text	דילוג על עמודים שכבר יש בהם טקסט
+	Snapshot area	אזור הצילום
+	Some content could not be read for device colour	חלק מהתוכן לא ניתן היה לקריאה עבור צבע ההתקן
+	Source page	עמוד המקור
+	Special:	מיוחד:
+	Split by	פיצול לפי
+	Split down	פיצול למטה
+	Split right	פיצול לצד
+	Split view documents	מסמכי התצוגה המפוצלת
+	Start number	מספר התחלתי
+	Step to add	צעד להוספה
+	Straighten pages scanned sideways or upside down	יישור עמודים שנסרקו על הצד או הפוכים
+	Straighten skewed text lines	יישור שורות טקסט מוטות
+	Straightens skewed text lines before reading	מיישר שורות טקסט מוטות לפני הקריאה
+	Strategy	אסטרטגיה
+	Suffix	סיומת
+	Suggestions	הצעות
+	Supported files	קבצים נתמכים
+	Switch to List view to change the pages it takes	יש לעבור לתצוגת רשימה כדי לשנות את העמודים שהוא לוקח
+	Tab group	קבוצת לשוניות
+	Table cells	תאי טבלה
+	Tag properties	מאפייני התג
+	Take this paper size off the list	הסרת גודל הנייר הזה מהרשימה
+	Tesseract	Tesseract
+	Text box actions	פעולות תיבת טקסט
+	Text opacity	אטימות הטקסט
+	The XMP extension schema container in metadata stream {object} holds no rdf:Bag	מיכל סכמות ההרחבה של XMP בזרם המטא־נתונים {object} אינו מכיל rdf:Bag
+	The XMP extension schema container in metadata stream {object} holds {found}, not one rdf:Bag	מיכל סכמות ההרחבה של XMP בזרם המטא־נתונים {object} מכיל {found}, ולא rdf:Bag אחד
+	The XMP extension schema {schema} in metadata stream {object} describes {item} with an empty {entry} entry	סכמת ההרחבה של XMP {schema} בזרם המטא־נתונים {object} מתארת את {item} עם רשומת {entry} ריקה
+	The XMP extension schema {schema} in metadata stream {object} describes {item} without a {entry} entry	סכמת ההרחבה של XMP {schema} בזרם המטא־נתונים {object} מתארת את {item} בלי רשומת {entry}
+	The XMP extension schema {schema} in metadata stream {object} has an empty {entry} entry	לסכמת ההרחבה של XMP {schema} בזרם המטא־נתונים {object} יש רשומת {entry} ריקה
+	The XMP extension schema {schema} in metadata stream {object} has no {entry} entry	לסכמת ההרחבה של XMP {schema} בזרם המטא־נתונים {object} אין רשומת {entry}
+	The XMP property {property} in metadata stream {object} should have the value type {type}	למאפיין ה־XMP {property} בזרם המטא־נתונים {object} צריך להיות סוג הערך {type}
+	The XMP property {property} in metadata stream {object}, written {written}, should have the value type {type}	למאפיין ה־XMP {property} בזרם המטא־נתונים {object}, שנכתב {written}, צריך להיות סוג הערך {type}
+	The browser's print dialog decides copies, two-sided printing and colour.	חלון ההדפסה של הדפדפן קובע את מספר העותקים, ההדפסה הדו־צדדית והצבע.
+	The built-in engine (pure Rust)	המנוע המובנה (Rust טהור)
+	The creep moves the innermost sheet's pages too far for this many pages. Reduce Creep.	ההסטה הפנימית מזיזה את עמודי הגיליון הפנימי ביותר רחוק מדי עבור מספר עמודים כזה. יש להקטין את ההסטה.
+	The date language can't be used.	לא ניתן להשתמש בשפת התאריך.
+	The date pattern can't be used.	לא ניתן להשתמש בתבנית התאריך.
+	The dock does not allow that change to this panel	המעגן אינו מאפשר את השינוי הזה בחלונית זו
+	The document changed. Reopen Document Properties to edit the current version.	המסמך השתנה. יש לפתוח מחדש את מאפייני המסמך כדי לערוך את הגרסה הנוכחית.
+	The document refused these properties. Correct them and try again.	המסמך דחה את המאפיינים האלה. יש לתקן אותם ולנסות שוב.
+	The document's XMP metadata held the redacted text and was removed.	מטא־נתוני ה־XMP של המסמך הכילו את הטקסט המושחר והוסרו.
+	The field table could not be added.	לא ניתן היה להוסיף את טבלת השדות.
+	The file doesn't start with a %PDF-1.0 to %PDF-1.7 header line	הקובץ אינו מתחיל בשורת כותרת %PDF-1.0 עד %PDF-1.7
+	The file header isn't followed by a comment of four bytes above 127	אחרי כותרת הקובץ אין הערה של ארבעה בתים שערכם מעל 127
+	The file identifier (ID) in the trailer isn't two non-empty strings	מזהה הקובץ (ID) ב־trailer אינו שתי מחרוזות לא ריקות
+	The first page is numbered {label}.	העמוד הראשון ממוספר {label}.
+	The halftone for the colorant {} has no transfer function	לרשת של הצבען {} אין פונקציית העברה
+	The name ending can't contain / \\ : * ? " < > |	סיומת השם אינה יכולה להכיל / \\ : * ? " < > |
+	The number of digits must be from 1 to 12.	מספר הספרות צריך להיות בין 1 ל־12.
+	The output folder already holds files of these names; nothing was written: {list}	בתיקיית הפלט כבר יש קבצים בשמות האלה; דבר לא נכתב: {list}
+	The page can't be previewed	לא ניתן להציג תצוגה מקדימה של העמוד
+	The page was read again; its words were replaced (undo in the panel)	העמוד נקרא שוב; המילים שלו הוחלפו (ביטול בחלונית)
+	The page's words were applied as one undoable step ({n} words)	מילות העמוד הוחלו כצעד אחד שניתן לבטל ({n} מילים)
+	The photo could not be read.	לא ניתן היה לקרוא את התמונה.
+	The prefix and suffix can have at most 128 characters, and no # or >>.	הקידומת והסיומת יכולות להכיל 128 תווים לכל היותר, וללא # או >>.
+	The printer's paper sizes are still being read	גודלי הנייר של המדפסת עדיין נקראים
+	The re-read was cancelled; the words are unchanged	הקריאה החוזרת בוטלה; המילים לא השתנו
+	The region was read again; its words were replaced (undo in the panel)	האזור נקרא שוב; המילים שלו הוחלפו (ביטול בחלונית)
+	The selected word is gone; choose another	המילה שנבחרה כבר אינה קיימת; יש לבחור מילה אחרת
+	The spot colour {} of a DeviceN colour space isn't in its Colorants dictionary	צבע הספוט {} של מרחב צבע DeviceN אינו מופיע במילון ה־Colorants שלו
+	The start number must be at least 1.	המספר ההתחלתי צריך להיות 1 לפחות.
+	The tesseract program, run as an external process	התוכנה tesseract, שמורצת כתהליך חיצוני
+	The trailer has no file identifier (ID)	ל־trailer אין מזהה קובץ (ID)
+	The trim box is kept where it is, so the printed page cuts the same.	תיבת החיתוך נשארת במקומה, כך שהעמוד המודפס נחתך באותו אופן.
+	There is no document to print.	אין מסמך להדפסה.
+	This document has unsaved changes. They are saved first, then the file is renamed.	במסמך זה יש שינויים שלא נשמרו. הם יישמרו קודם, ואז שם הקובץ ישונה.
+	This document lists no layers to show.	המסמך אינו מפרט שכבות להצגה.
+	This field is read-only, so it can't be signed.	שדה זה מיועד לקריאה בלבד, ולכן לא ניתן לחתום בו.
+	This form has too many fields, or a field name too long, for PdfCraft to read them all. Any signature among the rest is not listed, so the document is treated as signed.	בטופס זה יש יותר מדי שדות, או שם שדה ארוך מדי, ו־PdfCraft אינו יכול לקרוא את כולם. חתימה שנמצאת בין השאר אינה מופיעה ברשימה, ולכן המסמך נחשב חתום.
+	This script is too long to edit here ({kib} KiB); its start is shown. It is kept as it is.	הסקריפט ארוך מכדי לערוך אותו כאן ({kib} KiB); מוצגת תחילתו. הוא נשמר כמות שהוא.
+	This signature carries certification permissions, but the document does not name it as its certification, so it is checked as an approval signature.	חתימה זו נושאת הרשאות אישור (certification), אך המסמך אינו מציין אותה כחתימת האישור שלו, ולכן היא נבדקת כחתימת הסכמה.
+	To page	עד עמוד
+	Toolbar	סרגל כלים
+	Top margin	שוליים עליונים
+	Trim marks	סימני חיתוך
+	Turn off so that only Ctrl+L (⌘L on macOS) leaves full screen, as for a kiosk display.	יש לכבות כדי שרק Ctrl+L (⌘L ב־macOS) יצא ממסך מלא, כמו בתצוגת קיוסק.
+	Turn off to keep the page display, such as continuous scrolling, in full screen.	יש לכבות כדי לשמור את תצוגת העמוד, כמו גלילה רציפה, גם במסך מלא.
+	Turns pages scanned sideways or upside down upright before reading	מסובב לפני הקריאה עמודים שנסרקו על הצד או הפוכים, כך שיעמדו ישר
+	Type 3 font glyphs	גליפים של גופני Type 3
+	Undo last point	ביטול הנקודה האחרונה
+	Undo the last review change (Ctrl+Z)	ביטול שינוי הבדיקה האחרון (Ctrl+Z)
+	Unpin tab	ביטול הצמדת הלשונית
+	Unsupported measurements: {n}	מדידות שאינן נתמכות: {n}
+	Use the chosen engine's reading alone	שימוש בקריאה של המנוע שנבחר בלבד
+	VERIFIED %	% מאומת
+	Validation	אימות
+	Verified	מאומת
+	Vertical offset from centre	היסט אנכי מהמרכז
+	Which header and footer:	איזו כותרת עליונה ותחתונה:
+	Widen the page to make room	הרחבת העמוד כדי לפנות מקום
+	Word	מילה
+	Working	בעבודה
+	Writes a new document of visible text; the scan is not changed	כותב מסמך חדש של טקסט גלוי; הסריקה אינה משתנה
+	Wrote {name}	נכתב {name}
+	X	X
+	Y	Y
+	Zero-width lines always count as narrower.	קווים ברוחב אפס תמיד נחשבים דקים יותר.
+	a Type 3 font has no widths, so its glyphs are spaced by their procedures	לגופן Type 3 אין רוחבים, ולכן הריווח בין הגליפים שלו נקבע לפי הפרוצדורות שלהם
+	a colour couldn't be computed, so part of the page is painted in a fallback colour	לא ניתן היה לחשב צבע, ולכן חלק מהעמוד צבוע בצבע חלופי
+	an image's colour table is malformed, so it may be drawn wrongly or not at all	טבלת הצבעים של תמונה פגומה, ולכן ייתכן שהיא תצויר באופן שגוי או לא תצויר כלל
+	an older header and footer (replaced with all others on those pages)	כותרת עליונה ותחתונה ישנה יותר (מוחלפת עם כל האחרות באותם עמודים)
+	corrected	תוקנה
+	couldn't number {name}: {e}	לא ניתן היה למספר את {name}: {e}
+	couldn't open {name}: {e}	לא ניתן היה לפתוח את {name}: {e}
+	couldn't read {name}: {e}	לא ניתן היה לקרוא את {name}: {e}
+	locked field	שדה נעול
+	part of the content isn't drawn	חלק מהתוכן אינו מצויר
+	printer marks	סימני דפוס
+	pt	נק׳
+	pure black stays 100% K or gray 0 instead of a mix	שחור טהור נשאר 100% K או אפור 0 במקום תערובת
+	re-encoded in the target space; JPEGs stay JPEG	מקודדות מחדש במרחב היעד; קובצי JPEG נשארים JPEG
+	removed	הוסרה
+	skipped	דולגה
+	the copy {name} would replace an original	העותק {name} היה מחליף קובץ מקור
+	the file has no content	אין בקובץ תוכן
+	the file says {size}	הקובץ מצהיר על {size}
+	the files come to more than {n} MB at {name}	הקבצים עוברים את {n} MB ב־{name}
+	the new document could not be opened	לא ניתן היה לפתוח את המסמך החדש
+	the numbers run out at {name}	המספרים נגמרים ב־{name}
+	the range selects more than {limit} pages	הטווח בוחר יותר מ־{limit} עמודים
+	their appearances as well as the page	גם את המראה שלהם, לא רק את העמוד
+	to (of {n})	עד (מתוך {n})
+	two copies would be named {name}	שני עותקים יקבלו את השם {name}
+	unreviewed	לא נבדקה
+	verified	אומתה
+	{action} (signature action)	{action} (פעולת חתימה)
+	{k} skipped: {why}	{k} דולגו: {why}
+	{list} and {last}	{list} ו{last}
+	{name} (pinned)	{name} (מוצמדת)
+	{name} already exists	{name} כבר קיים
+	{name} can't be copied into a grid: only text fields and check boxes with one export value can	לא ניתן להעתיק את {name} לרשת: רק שדות טקסט ותיבות סימון עם ערך ייצוא אחד ניתנים להעתקה
+	{name} has no pages	ב־{name} אין עמודים
+	{name} is password-protected	{name} מוגן בסיסמה
+	{name} is signed, and numbering it would break the signature	{name} חתום, ומספורו היה שובר את החתימה
+	{name}, {date} and {time} become your name, the date and the time.	{name}, {date} ו־{time} יוחלפו בשמך, בתאריך ובשעה.
+	{name}: Click to collapse, right-click to edit	{name}: לחיצה לצמצום, לחיצה ימנית לעריכה
+	{name}: Click to expand	{name}: לחיצה להרחבה
+	{name}: {n} low-confidence word(s) on pages {pages}	{name}: {n} מילים בביטחון נמוך בעמודים {pages}
+	{n} pages have render warnings, page {page} first: {what}.	ב־{n} עמודים יש אזהרות עיבוד, החל מעמוד {page}: {what}.
+	{n} pages hold more content than PdfCraft can read, page {page} first: parts of them aren't drawn, and only part of their text can be found or copied.	ב־{n} עמודים יש יותר תוכן ממה ש־PdfCraft יכול לקרוא, החל מעמוד {page}: חלקים מהם אינם מצוירים, ורק חלק מהטקסט שלהם ניתן למציאה או להעתקה.
+	{n} word(s) to review	{n} מילים לבדיקה
+	{why} ({n})	{why} ({n})
