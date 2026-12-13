@@ -27,6 +27,9 @@ pub struct PreprocessOptions {
     pub denoise: bool,
     /// Sauvola binarization (window 8, k 0.34).
     pub binarize: bool,
+    /// Paint long thin horizontal and vertical lines (table borders, form rules, underlines) paper-white, so the
+    /// engines read the text between them. Pixel positions do not change, so it needs no normalization.
+    pub remove_lines: bool,
 }
 
 impl PreprocessOptions {
@@ -91,6 +94,13 @@ pub fn preprocess(image: OcrImage, source_dpi: f32, options: &PreprocessOptions)
     // dark and paper stays light.
     if options.binarize {
         current = sauvola(&current);
+    }
+    // (f) Rule removal: long thin lines go paper-white (opt-in; no-op when there are none). It runs last, on the
+    // straightened page, where a table's borders lie along the rows and columns.
+    if options.remove_lines
+        && let Some(cleared) = remove_rules(&current)
+    {
+        current = cleared;
     }
     Ok(Preprocessed { image: current, inverse_transform: inverse, dpi })
 }
@@ -210,6 +220,119 @@ fn resize_bilinear(image: &OcrImage, scale: f64) -> Result<OcrImage, OcrError> {
         }
     }
     OcrImage::new(nw, nh, out)
+}
+
+/// The global Otsu threshold of a grey histogram: the grey that best splits ink from paper (ink is at or under it).
+fn otsu_threshold(gray: &[u8]) -> u8 {
+    let mut histogram = [0u64; 256];
+    for &g in gray {
+        if let Some(bin) = histogram.get_mut(usize::from(g)) {
+            *bin += 1;
+        }
+    }
+    let total = gray.len() as f64;
+    let sum_all: f64 = histogram.iter().enumerate().map(|(g, &n)| g as f64 * n as f64).sum();
+    let (mut below, mut sum_below, mut best, mut threshold) = (0f64, 0f64, -1f64, 127u8);
+    for (g, &n) in histogram.iter().enumerate() {
+        below += n as f64;
+        sum_below += g as f64 * n as f64;
+        let above = total - below;
+        if below == 0.0 || above == 0.0 {
+            continue;
+        }
+        let (mean_below, mean_above) = (sum_below / below, (sum_all - sum_below) / above);
+        let between = below * above * (mean_below - mean_above).powi(2);
+        if between > best {
+            best = between;
+            threshold = u8::try_from(g).unwrap_or(u8::MAX);
+        }
+    }
+    threshold
+}
+
+/// The pixels of runs of `ink` at least `min_len` long along rows (`across`) or columns, kept only where the run is
+/// part of a line no thicker than `max_thick` (measured the other way): a solid block or a photo's dark area is not a
+/// rule. `ink` is row-major, `w`×`h`.
+fn line_mask(ink: &[bool], w: usize, h: usize, min_len: usize, max_thick: usize, across: bool) -> Vec<bool> {
+    let (outer, inner) = if across { (h, w) } else { (w, h) };
+    let at = |o: usize, i: usize| if across { o * w + i } else { i * w + o };
+    let mut runs = vec![false; w * h];
+    for o in 0..outer {
+        let mut i = 0;
+        while i < inner {
+            if !ink.get(at(o, i)).copied().unwrap_or(false) {
+                i += 1;
+                continue;
+            }
+            let start = i;
+            while i < inner && ink.get(at(o, i)).copied().unwrap_or(false) {
+                i += 1;
+            }
+            if i - start >= min_len {
+                for j in start..i {
+                    if let Some(m) = runs.get_mut(at(o, j)) {
+                        *m = true;
+                    }
+                }
+            }
+        }
+    }
+    // Thickness: the run of marked pixels the other way through each pixel.
+    let mut kept = runs.clone();
+    for i in 0..inner {
+        let mut o = 0;
+        while o < outer {
+            if !runs.get(at(o, i)).copied().unwrap_or(false) {
+                o += 1;
+                continue;
+            }
+            let start = o;
+            while o < outer && runs.get(at(o, i)).copied().unwrap_or(false) {
+                o += 1;
+            }
+            if o - start > max_thick {
+                for j in start..o {
+                    if let Some(m) = kept.get_mut(at(j, i)) {
+                        *m = false;
+                    }
+                }
+            }
+        }
+    }
+    kept
+}
+
+/// Rule removal: the long thin horizontal and vertical lines of `image` (a run of ink at least a twentieth of the
+/// page's shorter side, no thicker than a hundred-and-fiftieth of it) painted white, with a one-pixel margin for their
+/// anti-aliased edges. Ink is everything at or under the page's Otsu threshold. `None` when there is no such line,
+/// so the caller keeps its raster. Letters are far shorter than a rule, so text stays as it is; text touching a rule
+/// may lose the pixel row it shares with it.
+fn remove_rules(image: &OcrImage) -> Option<OcrImage> {
+    let (w, h) = (image.width as usize, image.height as usize);
+    let short = w.min(h);
+    if short < 64 {
+        return None;
+    }
+    let gray = grayscale(image);
+    let threshold = otsu_threshold(&gray);
+    let ink: Vec<bool> = gray.iter().map(|&g| g <= threshold).collect();
+    let (min_len, max_thick) = ((short / 20).max(40), (short / 150).max(3));
+    let rows = line_mask(&ink, w, h, min_len, max_thick, true);
+    let columns = line_mask(&ink, w, h, min_len, max_thick, false);
+    let rules: Vec<bool> = rows.iter().zip(&columns).map(|(a, b)| *a || *b).collect();
+    if !rules.contains(&true) {
+        return None;
+    }
+    let cleared = dilate1(&rules, w, h);
+    let mut out = image.rgba.clone();
+    for (i, px) in out.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+        if cleared.get(i).copied().unwrap_or(false)
+            && let Some(rgb) = px.get_mut(..3)
+        {
+            rgb.copy_from_slice(&[255, 255, 255]);
+        }
+    }
+    OcrImage::new(image.width, image.height, out).ok()
 }
 
 /// Grayscale (Rec.601 luma) of every pixel.
@@ -749,7 +872,8 @@ mod tests {
     #[test]
     fn blank_pages_are_a_noop() {
         let src = white(200, 200);
-        let p = preprocess(src, 300.0, &PreprocessOptions { auto_rotate: true, deskew: true, denoise: true, binarize: true }).unwrap();
+        let p = preprocess(src, 300.0, &PreprocessOptions { auto_rotate: true, deskew: true, denoise: true, binarize: true, remove_lines: false })
+            .unwrap();
         assert_eq!(p.inverse_transform, InverseTransform::identity());
     }
 
@@ -888,7 +1012,7 @@ mod tests {
     #[test]
     fn hostile_inputs_never_panic() {
         let tiny = white(1, 1);
-        let all = PreprocessOptions { auto_rotate: true, deskew: true, denoise: true, binarize: true };
+        let all = PreprocessOptions { auto_rotate: true, deskew: true, denoise: true, binarize: true, remove_lines: false };
         let p = preprocess(tiny, 300.0, &all).unwrap();
         assert_eq!((p.image.width, p.image.height), (1, 1));
         // All-black: no paper, nothing to judge.
@@ -969,5 +1093,63 @@ mod tests {
                 assert!((sy - expected).abs() < 2.0, "{degrees}° x={x}: ({sx}, {sy}), the source line is at {expected}");
             }
         }
+    }
+
+    /// A white `w`×`h` page with each `[x0, y0, x1, y1)` box painted black.
+    fn page_with(w: u32, h: u32, boxes: &[[u32; 4]]) -> OcrImage {
+        let mut rgba = vec![255u8; (w * h * 4) as usize];
+        for &[x0, y0, x1, y1] in boxes {
+            for y in y0..y1.min(h) {
+                for x in x0..x1.min(w) {
+                    let i = ((y * w + x) * 4) as usize;
+                    if let Some(px) = rgba.get_mut(i..i + 3) {
+                        px.copy_from_slice(&[0, 0, 0]);
+                    }
+                }
+            }
+        }
+        OcrImage::new(w, h, rgba).unwrap()
+    }
+
+    fn is_ink(image: &OcrImage, x: u32, y: u32) -> bool {
+        image.rgba().get(((y * image.width() + x) * 4) as usize).is_some_and(|&v| v < 128)
+    }
+
+    /// A table's borders go white while a letter-sized mark inside a cell and a solid block stay: neither is a thin
+    /// line, though both are ink.
+    #[test]
+    fn rule_removal_clears_table_borders_and_keeps_text_and_solid_blocks() {
+        let (w, h) = (900, 600);
+        let page = page_with(
+            w,
+            h,
+            &[
+                [50, 100, 850, 103],  // top border
+                [50, 300, 850, 303],  // middle border
+                [50, 100, 53, 303],   // left border
+                [450, 100, 453, 303], // inner border
+                [120, 180, 150, 220], // a letter in a cell
+                [600, 400, 800, 560], // a solid block
+            ],
+        );
+        let options = PreprocessOptions { remove_lines: true, ..Default::default() };
+        let out = preprocess(page.clone(), 300.0, &options).unwrap();
+        for (x, y) in [(300, 101), (700, 301), (51, 200), (451, 250)] {
+            assert!(is_ink(&page, x, y) && !is_ink(&out.image, x, y), "the rule at ({x}, {y}) is cleared");
+        }
+        assert!(is_ink(&out.image, 135, 200), "the letter stays");
+        assert!(is_ink(&out.image, 700, 480), "the solid block stays");
+        assert_eq!((out.image.width(), out.image.height()), (w, h), "nothing moves");
+        assert_eq!(out.inverse_transform, InverseTransform::identity());
+    }
+
+    /// A page with no rule, or the step left off, comes back as it was.
+    #[test]
+    fn rule_removal_without_rules_or_switched_off_changes_nothing() {
+        let text = page_with(400, 300, &[[40, 40, 70, 80], [90, 40, 120, 80]]);
+        let on = PreprocessOptions { remove_lines: true, ..Default::default() };
+        assert_eq!(preprocess(text.clone(), 300.0, &on).unwrap().image, text);
+        let ruled = page_with(400, 300, &[[20, 150, 380, 152]]);
+        assert_eq!(preprocess(ruled.clone(), 300.0, &PreprocessOptions::default()).unwrap().image, ruled);
     }
 }

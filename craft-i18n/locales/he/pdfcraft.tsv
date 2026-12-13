@@ -3321,3 +3321,5 @@ calendar weekday	We	ד׳
 	{name} (you)	{name} (אני)
 document scrollbar width	Wide	רחב
 	Paste bookmarks	הדבקת סימניות
+	Remove table lines	הסרת קווי טבלה
+	Table borders and underlines are cleared from the image that is read, so the text between them is found; the page is not changed	קווי טבלה וקווים תחתונים מוסרים מהתמונה שנקראת, כדי שהטקסט שביניהם יזוהה; העמוד עצמו אינו משתנה

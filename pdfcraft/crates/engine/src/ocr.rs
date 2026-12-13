@@ -141,6 +141,9 @@ pub struct OcrSettings {
     pub denoise: bool,
     /// Preprocessing: Sauvola binarization.
     pub binarize: bool,
+    /// Preprocessing: clear table borders, form rules and underlines from the image the engines read (on by default:
+    /// the lines hide the text between them from the engines, and the page itself is not changed).
+    pub remove_lines: bool,
     /// What to produce (searchable text layer, or a new editable document).
     pub output_mode: OutputMode,
     /// Restrict recognition to this rectangle of the rendered page image, in pixels
@@ -208,6 +211,7 @@ impl Default for OcrSettings {
             deskew: false,
             denoise: false,
             binarize: false,
+            remove_lines: true,
             output_mode: OutputMode::default(),
             region: None,
             low_confidence_threshold: 60.0,
@@ -849,6 +853,7 @@ impl OcrSteps {
                 deskew: settings.deskew,
                 denoise: settings.denoise,
                 binarize: settings.binarize,
+                remove_lines: settings.remove_lines,
             },
         )
         .map_err(|e| skip(&e.to_string()))?;

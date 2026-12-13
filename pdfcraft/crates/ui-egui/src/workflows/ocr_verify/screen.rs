@@ -235,6 +235,13 @@ fn options_bar(app: &mut PdfCraftApp, ui: &mut Ui, n: &mut Intents) {
             (&mut d.deskew, tl!("Deskew"), tl!("Straightens skewed text lines before reading")),
             (&mut d.denoise, tl!("Denoise"), tl!("A 3×3 median filter against scan speckle")),
             (&mut d.binarize, tl!("Binarize"), tl!("Sauvola binarization: ink to black, paper to white")),
+            (
+                &mut d.remove_lines,
+                tl!("Remove table lines"),
+                tl!(
+                    "Table borders and underlines are cleared from the image that is read, so the text between them is found; the page is not changed"
+                ),
+            ),
         ] {
             Checkbox::new(Bind::bound(flag)).label(label).tooltip(format!("{label} \u{2014} {why}")).show(ui);
         }

@@ -50,6 +50,8 @@ pub struct OcrDraft {
     pub deskew: bool,
     pub denoise: bool,
     pub binarize: bool,
+    /// Clear table borders and rules from the image the engines read (on by default).
+    pub remove_lines: bool,
     /// What Accept produces.
     pub output_mode: OutputMode,
     /// Batch: leave files that already contain text alone.
@@ -78,6 +80,7 @@ impl Default for OcrDraft {
             deskew: false,
             denoise: false,
             binarize: false,
+            remove_lines: true,
             output_mode: OutputMode::default(),
             skip_text_files: false,
             skip_text_pages: true,
@@ -99,6 +102,7 @@ impl OcrDraft {
             deskew: self.deskew,
             denoise: self.denoise,
             binarize: self.binarize,
+            remove_lines: self.remove_lines,
             output_mode: self.output_mode,
             skip_text_files: self.skip_text_files,
             skip_text_pages: self.skip_text_pages && !self.text_pages,
@@ -126,9 +130,13 @@ impl OcrDraft {
         if let Some(m) = v["output_mode"].as_str() {
             self.output_mode = OutputMode::parse(m);
         }
-        for (key, flag) in
-            [("auto_rotate", &mut self.auto_rotate), ("deskew", &mut self.deskew), ("denoise", &mut self.denoise), ("binarize", &mut self.binarize)]
-        {
+        for (key, flag) in [
+            ("auto_rotate", &mut self.auto_rotate),
+            ("deskew", &mut self.deskew),
+            ("denoise", &mut self.denoise),
+            ("binarize", &mut self.binarize),
+            ("remove_lines", &mut self.remove_lines),
+        ] {
             if let Some(on) = v[key].as_bool() {
                 *flag = on;
             }
@@ -156,6 +164,7 @@ impl OcrDraft {
             "deskew": self.deskew,
             "denoise": self.denoise,
             "binarize": self.binarize,
+            "remove_lines": self.remove_lines,
             "skip_text_files": self.skip_text_files,
             "skip_text_pages": self.skip_text_pages,
             "force_ocr": self.force_ocr,
@@ -289,6 +298,7 @@ fn fields_from(d: &OcrDraft, count: usize) -> DialogFields {
     f.set("deskew", d.deskew);
     f.set("denoise", d.denoise);
     f.set("binarize", d.binarize);
+    f.set("remove_lines", d.remove_lines);
     f.set("skip_text_pages", d.skip_text_pages);
     f.set("skip_text_files", d.skip_text_files);
     f.set("force_ocr", d.force_ocr);
@@ -333,6 +343,7 @@ fn draft_from(d: &mut OcrDraft, fields: &DialogFields, count: usize) {
         ("deskew", &mut d.deskew),
         ("denoise", &mut d.denoise),
         ("binarize", &mut d.binarize),
+        ("remove_lines", &mut d.remove_lines),
         ("skip_text_pages", &mut d.skip_text_pages),
         ("skip_text_files", &mut d.skip_text_files),
         ("force_ocr", &mut d.force_ocr),
@@ -420,6 +431,13 @@ fn recognize_dialog(fields: &mut DialogFields, count: usize, current: usize) -> 
         flag("deskew", tl!("Straighten skewed text lines"), None),
         flag("denoise", tl!("Remove scan speckle"), None),
         flag("binarize", tl!("Black and white (binarize)"), None),
+        flag(
+            "remove_lines",
+            tl!("Remove table lines"),
+            Some(tl!(
+                "Table borders and underlines are cleared from the image that is read, so the text between them is found; the page is not changed"
+            )),
+        ),
         Param::section(tl!("Skip")),
         flag(
             "skip_text_pages",

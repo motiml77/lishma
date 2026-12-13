@@ -51,6 +51,7 @@ impl Automation {
             ("deskew", &mut settings.deskew),
             ("denoise", &mut settings.denoise),
             ("binarize", &mut settings.binarize),
+            ("remove_lines", &mut settings.remove_lines),
         ] {
             if let Some(on) = a.opt_bool(key)? {
                 *flag = on;

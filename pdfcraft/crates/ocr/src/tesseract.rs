@@ -478,11 +478,6 @@ impl Recognizer for TesseractCli {
     /// Write the page as a PNG and read it back as TSV.
     fn recognize(&self, image: &OcrImage, options: &RecognizeOptions) -> Result<Vec<Line>, OcrError> {
         let lang = language_code(&options.language);
-        // Name the missing language data here: the program's own failure does not say which language was asked for.
-        let installed = self.languages();
-        if !installed.is_empty() && !installed.iter().any(|(code, _)| code == lang) {
-            return Err(OcrError::Recognize(format!("tesseract has no language data for {lang:?}; install its {lang} language data")));
-        }
         let png = encode_png(image)?;
         let dir = TempDir::create()?;
         let png_path = dir.path.join("page.png");
@@ -492,7 +487,15 @@ impl Recognizer for TesseractCli {
             f.write_all(&png).map_err(|e| OcrError::Process(format!("writing the image failed: {e}")))?;
         }
         // Fixed argv, no shell: tesseract <png> stdout -l <lang> tsv.
-        let tsv = self.run(&[&png_path.to_string_lossy(), "stdout", "-l", lang, "tsv"], self.timeout, self.max_output)?;
+        let tsv = self.run(&[&png_path.to_string_lossy(), "stdout", "-l", lang, "tsv"], self.timeout, self.max_output).map_err(|e| {
+            // The program's own failure does not say which language was asked for: name missing language data.
+            let installed = self.languages();
+            if installed.is_empty() || installed.iter().any(|(code, _)| code == lang) {
+                e
+            } else {
+                OcrError::Recognize(format!("tesseract has no language data for {lang:?}; install its {lang} language data"))
+            }
+        })?;
         let (lines, truncated) = parse_tsv_bounded(&tsv);
         if truncated {
             return Err(OcrError::Recognize(format!("the {MAX_WORDS}-word limit was exceeded; the incomplete reading was rejected")));
