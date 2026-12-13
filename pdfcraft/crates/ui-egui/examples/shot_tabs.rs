@@ -2,6 +2,7 @@
 use std::time::{Duration, Instant};
 
 use egui_kittest::Harness;
+use egui_kittest::kittest::{NodeT, Queryable};
 use pdfcraft_ui_egui::PdfCraftApp;
 
 fn main() -> Result<(), String> {
@@ -53,9 +54,13 @@ fn main() -> Result<(), String> {
     });
     settle(&mut harness);
     for label in &clicks {
-        match harness.query_by_label(label) {
+        // The exact label first, else the first label that contains it (menu titles carry their access key).
+        match harness.query_all_by_label(label).next().or_else(|| harness.query_all_by_label_contains(label).next()) {
             Some(node) => node.click(),
-            None => eprintln!("shot: --click {label}: no widget has this label"),
+            None => {
+                let labels: Vec<String> = harness.query_all(egui_kittest::kittest::By::new()).filter_map(|n| n.accesskit_node().label()).collect();
+                eprintln!("shot: --click {label}: no widget has this label; labels: {labels:?}");
+            }
         }
         settle(&mut harness);
     }

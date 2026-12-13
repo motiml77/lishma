@@ -3233,3 +3233,90 @@ calendar weekday	We	ד׳
 	{n} pages hold more content than PdfCraft can read, page {page} first: parts of them aren't drawn, and only part of their text can be found or copied.	ב־{n} עמודים יש יותר תוכן ממה ש־PdfCraft יכול לקרוא, החל מעמוד {page}: חלקים מהם אינם מצוירים, ורק חלק מהטקסט שלהם ניתן למציאה או להעתקה.
 	{n} word(s) to review	{n} מילים לבדיקה
 	{why} ({n})	{why} ({n})
+	3D model	מודל תלת־ממדי
+	About {app}	אודות {app}
+	Balanced	מאוזן
+	Bottom left	למטה משמאל
+	Bottom right	למטה מימין
+	Bring All to Front	הבאת הכול לחזית
+	Certificate	אישור
+	Click where the copied comments go; Escape lets them go	יש ללחוץ במקום שאליו יגיעו ההערות שהועתקו; Escape מוותר עליהן
+	Close Window	סגירת החלון
+	Compact	צפוף
+	Converted {c} colours and {i} pictures on {p} pages	הומרו {c} צבעים ו־{i} תמונות ב־{p} עמודים
+	Copy comments first	יש להעתיק הערות תחילה
+	Couldn't rename {name}: {e}	לא ניתן היה לשנות את השם של {name}: {e}
+	Custom size	גודל מותאם אישית
+	Discard all form submission, import and reset actions	הסרת כל פעולות השליחה, הייבוא והאיפוס של הטופס
+	Domain	דומיין
+	Don't ask again	לא לשאול שוב
+	Duplex	דו־צדדי
+	Fixed {n} hairlines on {p} pages	תוקנו {n} קווים דקים מדי ב־{p} עמודים
+	Go	מעבר
+	Hide Others	הסתרת האחרים
+	Hide {app}	הסתרת {app}
+	Ink	דיו
+	Inks	צבעי דיו
+	Intent	כוונה
+	Keep	שמירה
+	Limits	מגבלות
+	Logo	סמליל
+	Marks	סימנים
+	Network	רשת
+	Night	לילה
+	No hairlines found on those pages	לא נמצאו קווים דקים מדי בעמודים האלה
+	Nothing	כלום
+	Nothing on those pages needed converting	שום דבר בעמודים האלה לא דרש המרה
+	OCR results rejected.	תוצאות ה־OCR נדחו.
+	Page {p}	עמוד {p}
+	Paper size	גודל נייר
+	Paste fields	הדבקת שדות
+	Pixels	פיקסלים
+	Preset	הגדרה קבועה
+	Printer marks added	נוספו סימני דפוס
+	Quit	יציאה
+	Quit {app}	יציאה מ־{app}
+	Rating	דירוג
+	Renamed to {name}	השם שונה ל־{name}
+	Retry	ניסיון חוזר
+	Saving	שומר
+	Searching…	מחפש…
+	Send	שליחה
+	Sending…	שולח…
+	Sepia	ספיה
+	Shortcut	קיצור דרך
+	Show All	הצגת הכול
+	Show in Finder	הצגה ב־Finder
+	Show in folder	הצגה בתיקייה
+	Signature invalid	החתימה אינה תקפה
+	Signature locked into the page.	החתימה ננעלה לתוך העמוד.
+	Signature valid	החתימה תקפה
+	Signers	חותמים
+	Snap	הצמדה
+	Stroke colour	צבע הקו
+	System default	ברירת המחדל של המערכת
+	That is the source file; choose another destination	זהו קובץ המקור; יש לבחור יעד אחר
+	The clipboard holds no comments	אין הערות בלוח
+	The copied comments are larger than this page; they were placed as they are	ההערות שהועתקו גדולות מהעמוד הזה; הן מוקמו כמות שהן
+	The page's words were cleared (undo in the panel)	מילות העמוד נמחקו (ביטול בחלונית)
+	The selected area is no longer on a page of this document.	האזור שנבחר כבר אינו בעמוד של מסמך זה.
+	This document hides the toolbars and panels. Press {key} to show them.	מסמך זה מסתיר את סרגלי הכלים והחלוניות. יש ללחוץ על {key} כדי להציג אותם.
+	Top left	למעלה משמאל
+	Top right	למעלה מימין
+	Try again	ניסיון נוסף
+	Turned left	מסובב שמאלה
+	Ungroup artwork	פירוק קבוצת הגרפיקה
+	Upside down	הפוך
+	Validity unknown	התוקף אינו ידוע
+	Vertices	קודקודים
+	XMP metadata	מטא־נתוני XMP
+	not editable text	טקסט שאינו ניתן לעריכה
+	scanned text	טקסט סרוק
+	spans two paragraphs	משתרע על פני שתי פסקאות
+	still checking whether the tesseract program can run; try again in a moment	עדיין בודק אם התוכנה tesseract יכולה לפעול; יש לנסות שוב בעוד רגע
+	the font can't draw it	הגופן אינו יכול לצייר אותו
+	the paragraph can't be rewritten	לא ניתן לכתוב מחדש את הפסקה
+	the tesseract engine is not available in the web build	המנוע tesseract אינו זמין בגרסת הדפדפן
+	the tesseract program was not found (install it, or add it to the PATH)	התוכנה tesseract לא נמצאה (יש להתקין אותה או להוסיף אותה ל־PATH)
+	{name} (you)	{name} (אני)
+document scrollbar width	Wide	רחב

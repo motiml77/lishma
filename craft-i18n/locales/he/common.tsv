@@ -1291,3 +1291,75 @@
 @plural	{n} step|{n} steps	{n} צעד|{n} צעדים|{n} צעדים
 #	−Bin	
 #	● Recording	
+# Added in lishma: shared strings PdfCraft shows that were not translated yet.
+	Check for Updates	בדיקת עדכונים
+	Dark Theme	ערכת נושא כהה
+	Light Theme	ערכת נושא בהירה
+	Sync with system	סנכרון עם המערכת
+	Full Screen Mode	מצב מסך מלא
+	Edit Toolbar	עריכת סרגל הכלים
+	Keyboard Shortcuts	קיצורי מקלדת
+	Keyboard Shortcuts…	קיצורי מקלדת…
+	Join the ArtCraft Discord…	הצטרפות ל־Discord של ArtCraft…
+	Join us on Discord	הצטרפו אלינו ב־Discord
+	Report an Issue…	דיווח על בעיה…
+	Version {version}	גרסה {version}
+	Untitled	ללא שם
+	Unsaved changes	שינויים שלא נשמרו
+	No document	אין מסמך
+	No matching commands	אין פקודות תואמות
+	No selection	אין בחירה
+	Not available	לא זמין
+	Offline	לא מקוון
+	Save As…	שמירה בשם…
+	Save a Copy	שמירת עותק
+	Save…	שמירה…
+	Show in Folder	הצגה בתיקייה
+	Use Default	שימוש בברירת המחדל
+	Hide	הסתרה
+	Ignore	התעלמות
+	Lock	נעילה
+	Missing	חסר
+	Panel	חלונית
+	Panel Options…	אפשרויות החלונית…
+	Panel menu	תפריט החלונית
+	Dock Panel	עיגון החלונית
+	Activate Panel	הפעלת החלונית
+	List View	תצוגת רשימה
+	Grid	רשת
+	Guides	קווי עזר
+	Show Rulers	הצגת סרגלי מידה
+	Show Grid	הצגת רשת
+	Snap to Grid	הצמדה לרשת
+	Fit in View	התאמה לתצוגה
+	History	היסטוריה
+	Favorites	מועדפים
+	Add to favorites	הוספה למועדפים
+	Browse	עיון
+	Enable	הפעלה
+	Workspace	סביבת עבודה
+	New Workspace	סביבת עבודה חדשה
+	New Workspace…	סביבת עבודה חדשה…
+	Delete Workspace	מחיקת סביבת העבודה
+	Top Left	למעלה משמאל
+	Top Right	למעלה מימין
+	Bottom Left	למטה משמאל
+	Bottom Right	למטה מימין
+	Mode	מצב
+	Screen Mode	מצב מסך
+	Percent	אחוזים
+	Small	קטן
+	Regular	רגיל
+	Services	שירותים
+	Library	ספרייה
+	Text color	צבע טקסט
+	Transparent	שקוף
+	White	לבן
+	Profile	פרופיל
+	Performance	ביצועים
+	File Handling	טיפול בקבצים
+	Appearance Settings…	הגדרות מראה…
+	Edit Original	עריכת המקור
+	Export As	ייצוא בשם
+	Batch…	עיבוד אצווה…
+	Navigator	נווט
