@@ -1,8 +1,9 @@
 //! Preprocessing: a pure function between the page raster and recognition, in fixed order —
-//! (a) DPI normalization, then the four opt-in steps (b) orientation, (c) deskew, (d) denoise,
-//! (e) binarization. Normalization exists for those steps (their windows and thresholds are
-//! calibrated for 300 dpi), so it runs only when at least one of them is on: with every step
-//! off the raster is handed to the engines exactly as it was rendered. (Enlarging a render
+//! (a) DPI normalization, then the opt-in steps (b) orientation, (c) deskew, (d) denoise,
+//! (e) binarization, (f) rule removal. Normalization exists for denoise and binarization (their
+//! windows are calibrated for 300 dpi), so it runs only when one of them is on: orientation and
+//! deskew judge the page on an enlarged copy and turn it at its own resolution, and with every
+//! step off the raster is handed to the engines exactly as it was rendered. (Enlarging a render
 //! on its own changes what the models read: a 72 dpi scan of "due: €250" read as "ue: ?250"
 //! after a 4× bilinear enlargement.) Everything is plain Rust on the RGBA raster: no
 //! Leptonica, no process, no new dependencies.
@@ -33,9 +34,17 @@ pub struct PreprocessOptions {
 }
 
 impl PreprocessOptions {
-    /// Whether any step is on (and so the raster is normalized to 300 dpi first).
+    /// Whether any of the four page steps is on.
     pub fn any(&self) -> bool {
         self.auto_rotate || self.deskew || self.denoise || self.binarize
+    }
+
+    /// Whether a step that rewrites pixels in fixed-size windows is on (denoise, binarize): those are calibrated for
+    /// 300 dpi, so a scan below it is enlarged for them. Turning the page needs no enlargement: its angle is judged on
+    /// an enlarged copy and the page is turned at its own resolution (an enlarged scan reads worse: a 200 dpi page
+    /// enlarged to 300 doubled Tesseract's errors in Hebrew, while turning it at 200 dpi lowered them).
+    pub fn resamples(&self) -> bool {
+        self.denoise || self.binarize
     }
 }
 
@@ -62,25 +71,26 @@ pub fn preprocess(image: OcrImage, source_dpi: f32, options: &PreprocessOptions)
     // they see letter-sized strokes. With every step off nothing is resampled. A broken dpi
     // (zero, negative, NaN) is left alone.
     let mut dpi = if source_dpi.is_finite() && source_dpi >= 1.0 { source_dpi } else { 300.0 };
-    if options.any() && dpi < 300.0 {
+    if options.resamples() && dpi < 300.0 {
         let scale = f64::from(300.0 / dpi);
         current = resize_bilinear(&current, scale)?;
         inverse = compose(&inverse, &InverseTransform::scale(1.0 / scale));
         dpi = 300.0;
     }
-    // (b) Orientation: turn 90/180/270 scans upright (opt-in, skipped for small images).
+    // (b) Orientation: turn 90/180/270 scans upright (opt-in, skipped for small images). Judged at 300 dpi, turned at
+    // the raster's own resolution.
     if options.auto_rotate {
         let (w, h) = (current.width, current.height);
-        let turns = detect_orientation(&current);
+        let turns = detect_orientation(&*at_300_dpi(&current, dpi)?);
         if turns != 0 {
             current = rotate_quarter_turns(&current, turns);
             inverse = compose(&inverse, &inverse_quarter_turns(turns, w, h));
         }
     }
     // (c) Deskew: straighten skewed lines (opt-in; no-op under 64 px, blank, or without a
-    // clear margin or below 0.1°).
+    // clear margin or below 0.1°). The angle is judged at 300 dpi; the raster turns at its own resolution.
     if options.deskew
-        && let Some(angle) = estimate_skew(&current)
+        && let Some(angle) = estimate_skew(&*at_300_dpi(&current, dpi)?)
     {
         let (straightened, back) = deskew_rotate(&current, angle);
         current = straightened;
@@ -103,6 +113,11 @@ pub fn preprocess(image: OcrImage, source_dpi: f32, options: &PreprocessOptions)
         current = cleared;
     }
     Ok(Preprocessed { image: current, inverse_transform: inverse, dpi })
+}
+
+/// `image` (a raster at `dpi`) as the page heuristics judge it: enlarged to 300 dpi when it is below, else as it is.
+fn at_300_dpi(image: &OcrImage, dpi: f32) -> Result<std::borrow::Cow<'_, OcrImage>, OcrError> {
+    if dpi < 300.0 { Ok(std::borrow::Cow::Owned(resize_bilinear(image, f64::from(300.0 / dpi))?)) } else { Ok(std::borrow::Cow::Borrowed(image)) }
 }
 
 /// An affine map `(x, y) → (a·x + c·y + e, b·x + d·y + f)`, composed in f64 so mapping a

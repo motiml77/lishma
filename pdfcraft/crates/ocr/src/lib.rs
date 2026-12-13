@@ -200,6 +200,67 @@ impl Line {
     pub fn text(&self) -> String {
         self.words.iter().map(|w| w.text.as_str()).collect::<Vec<_>>().join(" ")
     }
+
+    /// The line with its words on one baseline: each word's box spans the line's top to its bottom, so a text layer
+    /// draws them at one size on one baseline and a reader of the page's text keeps them on one line. An engine's
+    /// boxes are tight around the ink, so a word with a descender (Hebrew ק or ץ, Latin g) sits lower than its
+    /// neighbours, and a reader can take it for another line. A line whose words' bottoms spread over more than half
+    /// a word's height (a slanted line, or two lines read as one) is left as it was.
+    #[must_use]
+    pub fn on_one_baseline(&self) -> Line {
+        let finite = |w: &&Word| w.rect.iter().all(|v| v.is_finite()) && w.rect[3] > w.rect[1];
+        let words: Vec<&Word> = self.words.iter().filter(finite).collect();
+        let (Some(top), Some(bottom)) =
+            (words.iter().map(|w| w.rect[1]).min_by(f32::total_cmp), words.iter().map(|w| w.rect[3]).max_by(f32::total_cmp))
+        else {
+            return self.clone();
+        };
+        let lowest_bottom = words.iter().map(|w| w.rect[3]).min_by(f32::total_cmp).unwrap_or(bottom);
+        let mut heights: Vec<f32> = words.iter().map(|w| w.rect[3] - w.rect[1]).collect();
+        heights.sort_by(f32::total_cmp);
+        let typical = heights.get(heights.len() / 2).copied().unwrap_or(0.0);
+        if words.len() < 2 {
+            return self.clone();
+        }
+        let mut line = self.clone();
+        if bottom - lowest_bottom <= typical / 2.0 {
+            for word in line.words.iter_mut().filter(|w| finite(&&**w)) {
+                word.rect[1] = top;
+                word.rect[3] = bottom;
+            }
+            return line;
+        }
+        // A slanted line (a page scanned a little askew): the words' bottoms on the straight line fitted through them,
+        // each word as tall as the line's tallest, when every bottom lies close to that line.
+        let Some((at, slope)) = fit_bottoms(&words) else { return self.clone() };
+        let tallest = heights.last().copied().unwrap_or(typical);
+        let middle = |w: &Word| (w.rect[0] + w.rect[2]) / 2.0;
+        if words.iter().any(|w| (w.rect[3] - (at + slope * middle(w))).abs() > typical / 4.0) {
+            return self.clone();
+        }
+        // The line moved down to the lowest word's bottom, so every box still holds its ink.
+        let below = words.iter().map(|w| w.rect[3] - (at + slope * middle(w))).fold(0f32, f32::max);
+        for word in line.words.iter_mut().filter(|w| finite(&&**w)) {
+            word.rect[3] = at + slope * middle(word) + below;
+            word.rect[1] = (word.rect[3] - tallest).min(word.rect[1]);
+        }
+        line
+    }
+}
+
+/// The least-squares line `y = at + slope · x` through the bottoms of `words` (at each word's middle); `None` when
+/// the words do not spread across the page.
+fn fit_bottoms(words: &[&Word]) -> Option<(f32, f32)> {
+    let n = words.len() as f64;
+    let points: Vec<(f64, f64)> = words.iter().map(|w| (f64::from(w.rect[0] + w.rect[2]) / 2.0, f64::from(w.rect[3]))).collect();
+    let (mx, my) = (points.iter().map(|p| p.0).sum::<f64>() / n, points.iter().map(|p| p.1).sum::<f64>() / n);
+    let sxx: f64 = points.iter().map(|p| (p.0 - mx).powi(2)).sum();
+    let sxy: f64 = points.iter().map(|p| (p.0 - mx) * (p.1 - my)).sum();
+    if sxx <= f64::EPSILON {
+        return None;
+    }
+    let slope = sxy / sxx;
+    Some(((my - slope * mx) as f32, slope as f32))
 }
 
 /// What a recogniser needs to know beyond the pixels.
@@ -1083,5 +1144,65 @@ mod tests {
             }
             px
         }
+    }
+
+    /// Words of one line share its top and bottom, so a word with a descender is not drawn lower than the rest.
+    #[test]
+    fn a_line_puts_its_words_on_one_baseline() {
+        let line = Line {
+            words: vec![
+                Word::new("דוח", [800.0, 100.0, 880.0, 140.0], "tesseract"),
+                Word::new("שנתי", [700.0, 102.0, 790.0, 140.0], "tesseract"),
+                Word::new("קרקע", [560.0, 104.0, 690.0, 152.0], "tesseract"),
+            ],
+        };
+        let aligned = line.on_one_baseline();
+        let tops: Vec<f32> = aligned.words.iter().map(|w| w.rect[1]).collect();
+        let bottoms: Vec<f32> = aligned.words.iter().map(|w| w.rect[3]).collect();
+        assert!(tops.windows(2).all(|p| p[0] == p[1]) && bottoms.windows(2).all(|p| p[0] == p[1]), "{aligned:?}");
+        for (before, after) in line.words.iter().zip(&aligned.words) {
+            assert!(after.rect[1] <= before.rect[1] && after.rect[3] >= before.rect[3], "each box still holds its ink");
+            assert_eq!((after.rect[0], after.rect[2], &after.text), (before.rect[0], before.rect[2], &before.text));
+        }
+    }
+
+    /// The words of a line scanned a little askew get bottoms on one straight line (no word sits off it), and every
+    /// box still holds its word's ink.
+    #[test]
+    fn a_slanted_line_gets_bottoms_on_one_straight_line() {
+        // A line falling 4 px per 100 px, with one word dipping below for a descender.
+        let line = Line {
+            words: (0..6)
+                .map(|i| {
+                    let x = i as f32 * 120.0;
+                    let dip = if i == 3 { 7.0 } else { 0.0 };
+                    Word::new(format!("w{i}"), [x, 100.0 + 0.04 * x, x + 100.0, 130.0 + 0.04 * x + dip], "ocrs")
+                })
+                .collect(),
+        };
+        let fixed = line.on_one_baseline();
+        let bottoms: Vec<(f32, f32)> = fixed.words.iter().map(|w| ((w.rect[0] + w.rect[2]) / 2.0, w.rect[3])).collect();
+        let slope = (bottoms[5].1 - bottoms[0].1) / (bottoms[5].0 - bottoms[0].0);
+        for &(x, y) in &bottoms {
+            assert!((y - (bottoms[0].1 + slope * (x - bottoms[0].0))).abs() < 0.5, "{bottoms:?}");
+        }
+        for (before, after) in line.words.iter().zip(&fixed.words) {
+            assert!(after.rect[1] <= before.rect[1] && after.rect[3] >= before.rect[3], "each box still holds its ink");
+        }
+    }
+
+    /// Two lines read as one (bottoms far off any straight line) and a one-word line keep their boxes.
+    #[test]
+    fn a_jumbled_or_single_word_line_is_left_alone() {
+        let jumbled = Line {
+            words: vec![
+                Word::new("one", [0.0, 100.0, 80.0, 140.0], "ocrs"),
+                Word::new("two", [100.0, 160.0, 180.0, 200.0], "ocrs"),
+                Word::new("three", [200.0, 100.0, 280.0, 140.0], "ocrs"),
+            ],
+        };
+        assert_eq!(jumbled.on_one_baseline(), jumbled);
+        let single = Line { words: vec![Word::new("one", [0.0, 100.0, 80.0, 140.0], "ocrs")] };
+        assert_eq!(single.on_one_baseline(), single);
     }
 }

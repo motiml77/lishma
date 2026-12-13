@@ -486,16 +486,20 @@ impl Recognizer for TesseractCli {
             set_private(&mut f);
             f.write_all(&png).map_err(|e| OcrError::Process(format!("writing the image failed: {e}")))?;
         }
-        // Fixed argv, no shell: tesseract <png> stdout -l <lang> tsv.
-        let tsv = self.run(&[&png_path.to_string_lossy(), "stdout", "-l", lang, "tsv"], self.timeout, self.max_output).map_err(|e| {
-            // The program's own failure does not say which language was asked for: name missing language data.
-            let installed = self.languages();
-            if installed.is_empty() || installed.iter().any(|(code, _)| code == lang) {
-                e
-            } else {
-                OcrError::Recognize(format!("tesseract has no language data for {lang:?}; install its {lang} language data"))
-            }
-        })?;
+        // Fixed argv, no shell: tesseract <png> stdout -l <lang> -c tessedit_create_tsv=1. The TSV output is asked for
+        // by its variable, not by the `tsv` config file, which a language-data folder installed on its own (the
+        // accurate `tessdata_best` models, say) often lacks: without it the program writes plain text and no word is read.
+        let tsv = self
+            .run(&[&png_path.to_string_lossy(), "stdout", "-l", lang, "-c", "tessedit_create_tsv=1"], self.timeout, self.max_output)
+            .map_err(|e| {
+                // The program's own failure does not say which language was asked for: name missing language data.
+                let installed = self.languages();
+                if installed.is_empty() || installed.iter().any(|(code, _)| code == lang) {
+                    e
+                } else {
+                    OcrError::Recognize(format!("tesseract has no language data for {lang:?}; install its {lang} language data"))
+                }
+            })?;
         let (lines, truncated) = parse_tsv_bounded(&tsv);
         if truncated {
             return Err(OcrError::Recognize(format!("the {MAX_WORDS}-word limit was exceeded; the incomplete reading was rejected")));

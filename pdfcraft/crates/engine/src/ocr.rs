@@ -938,7 +938,9 @@ impl OcrShot {
         };
         // Validate recognition geometry and compare against existing text in view space,
         // undoing preprocessing and region offsets before testing overlap.
-        let (fresh, already): (Vec<_>, Vec<_>) = outcome.lines.iter().flat_map(|l| &l.words).filter(|w| box_writable(w)).partition(|w| {
+        // Each line's words on one baseline, so the page's text keeps them on one line.
+        let lines: Vec<pdfcraft_ocr::Line> = outcome.lines.iter().map(pdfcraft_ocr::Line::on_one_baseline).collect();
+        let (fresh, already): (Vec<_>, Vec<_>) = lines.iter().flat_map(|l| &l.words).filter(|w| box_writable(w)).partition(|w| {
             let [l, t, r, b] = w.rect;
             let bounds = [(l, t), (r, t), (r, b), (l, b)].into_iter().fold(
                 [f32::INFINITY, f32::INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY],
