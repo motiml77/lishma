@@ -210,6 +210,8 @@ pub(crate) struct CommentRow<'r> {
     /// Limits each message's text to `rows` rows.
     #[prop(vis = "pub(crate)")]
     body_rows: Option<usize>,
+    /// lishma: the card shows its title (or its comment's first line) and author alone.
+    compact: bool,
     words: Option<Arc<CommentsWords>>,
     /// The heights the editor field and the reply field measured, for the paint of the same pass.
     heights: [f32; 2],
@@ -242,6 +244,7 @@ impl<'r> CommentRow<'r> {
             focus_edit: false,
             actions: CardActions::default(),
             body_rows: None,
+            compact: false,
             words: None,
             heights: [0.0; 2],
             buttons: [Vec2::ZERO; PUSH_BUTTONS],
@@ -277,6 +280,12 @@ impl<'r> CommentRow<'r> {
         self.selected = selected;
         self.editable = editable;
         self.now = now;
+        self
+    }
+
+    /// lishma: whether the card shows its title (or its comment's first line) and author alone.
+    pub(crate) fn compact(mut self, compact: bool) -> Self {
+        self.compact = compact;
         self
     }
 
@@ -360,6 +369,21 @@ impl CommentRow<'_> {
         let Some(thread) = self.thread else { return h };
         let y = pad;
         let first = thread.messages.first();
+        // lishma: a compact card is its kind, its title (else its comment's first line) and its author.
+        if self.compact {
+            sink.kind(square(Pos2::new(pad, y), h), kind_icon(thread.kind), thread.color);
+            let at = pad + h + gap;
+            let room = (width - pad - at).max(h);
+            let title = thread.title.as_deref().filter(|t| !t.trim().is_empty());
+            let (text, tone) = match title {
+                Some(title) => (title.to_owned(), Tone::Normal),
+                None => (first.and_then(|m| m.text.lines().find(|l| !l.trim().is_empty())).unwrap_or_default().to_owned(), Tone::Muted),
+            };
+            let head = sink.text(strip(Pos2::new(at, y), room), Spec::new(TypeRole::BodyStrong, tone, Wrap::Elide), &text);
+            let author = first.map_or(words.unknown_author.as_str(), |message| message.author.as_str());
+            let by = sink.text(strip(Pos2::new(at, y + head.y), room), Spec::new(TypeRole::Caption, Tone::Muted, Wrap::Elide), author);
+            return (head.y + by.y).max(h) + 2.0 * pad;
+        }
         sink.kind(square(Pos2::new(pad, y), h), kind_icon(thread.kind), thread.color);
         let mut end = width - pad;
         let menu = self.actions == CardActions::Menu;

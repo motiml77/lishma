@@ -136,6 +136,8 @@ pub struct CommentsPanelState {
     pub reply: String,
     /// The "Add a comment" box's draft.
     pub new_comment: String,
+    /// lishma: the list shows each comment as its title alone (with its author), the lead's card in full.
+    pub titles_only: bool,
 }
 
 /// Where a message's text starts and how wide a line of it may be.
@@ -689,6 +691,7 @@ impl<H: Value> CommentsPanel<'_, H> {
             let heading_of = |thread: &CommentThread| group_of(&words, &kinds, &*page_label, thread, state.sort);
             let source = Rows { entries: row_entries(threads, &shown, state.sort, &state.collapsed_pages, &heading_of, &digits) };
             let lead = state.selected.lead;
+            let titles_only = state.titles_only;
             let chosen = state.selected.items.clone();
             let mut selection = card_selection(&state.selected);
             let reply: &str = &state.reply;
@@ -717,6 +720,7 @@ impl<H: Value> CommentsPanel<'_, H> {
                         openers.extend((0..thread.messages.len()).map(|index| (index, item.part_opener(MORE.at(index as u64)))));
                     }
                     CommentRow::card(thread, name)
+                        .compact(titles_only && !is_lead)
                         .state(chosen.contains(&thread.id), !read_only && !thread.locked, now)
                         .lead(is_lead)
                         .focus_reply(is_lead && item.row.activated_by_key)

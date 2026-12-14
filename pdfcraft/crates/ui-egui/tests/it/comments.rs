@@ -1934,6 +1934,21 @@ fn comment_titles_head_their_cards_and_are_found_by_search() {
     assert_eq!(h.query_all_by_label_contains("Plain note").count(), 0, "only the titled comment matches");
 }
 
+/// Titles only (the "…" menu) shows each card as its title and author: shorter than the full card, which shows the
+/// comment's text under them too.
+#[test]
+fn titles_only_shows_each_comment_as_its_title() {
+    let height = |titles_only: bool| {
+        let h = harness_with_bytes(TITLED_FIXTURE.to_vec(), move |app| {
+            app.set_option(&egui::Context::default(), "panel", "comments").unwrap();
+            app.views[0].session.comments.panel.titles_only = titles_only;
+        });
+        h.get_by_label_contains("Budget question").rect().height()
+    };
+    let (full, compact) = (height(false), height(true));
+    assert!(compact < full, "a titles-only card ({compact}) is shorter than the full one ({full})");
+}
+
 /// Title… on a comment's card menu gives the comment the typed title (its subject) as one undo step, and its card
 /// shows it.
 #[test]

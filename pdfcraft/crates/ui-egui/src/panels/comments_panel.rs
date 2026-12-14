@@ -477,6 +477,9 @@ pub(crate) fn show(
 
 /// The Comments panel header's filter and "…" buttons, with their menus. Returns the command of
 /// the "…" menu row picked, for the caller to run.
+/// The "…" menu's row that shows the list as its comments' titles alone (handled here, not run as a command).
+const TITLES_ONLY: &str = "comment.titles_only";
+
 pub(crate) fn header(
     ui: &mut egui::Ui,
     doc: &pdfcraft_engine::Document,
@@ -488,6 +491,9 @@ pub(crate) fn header(
     let more = IconButton::new(IconSpec::svg(IconId::new("more"))).label(tl!("More options").to_string()).show(ui);
     let hide_all = if doc.comments_hidden() { tl!("Show all comments") } else { tl!("Hide all comments") };
     let rows = [
+        // The list as its comments' titles alone: the panel's own view, not a command.
+        Entry::new(TITLES_ONLY, tl!("Titles only").to_string()).checked(view.session.comments.panel.titles_only),
+        Entry::separator(),
         Entry::new("comment.hide_all", hide_all.to_string()).enabled(enabled("comment.hide_all")),
         Entry::new("comment.summarize", tl!("Create PDF comment summary…").to_string()).enabled(enabled("comment.summarize")),
         Entry::new("comment.export", tl!("Export all to data file…").to_string()).enabled(enabled("comment.export")),
@@ -496,7 +502,11 @@ pub(crate) fn header(
         Entry::separator(),
         Entry::new("comment.flatten", tl!("Flatten comments").to_string()).enabled(enabled("comment.flatten")),
     ];
-    let command = comments_more_menu(ui, &more, &list, &mut view.session.comments.panel, &rows);
+    let mut command = comments_more_menu(ui, &more, &list, &mut view.session.comments.panel, &rows);
+    if command == Some(TITLES_ONLY) {
+        view.session.comments.panel.titles_only = !view.session.comments.panel.titles_only;
+        command = None;
+    }
     let filter = IconButton::new(IconSpec::svg(IconId::new("funnel")))
         .label(tl!("Filter comments").to_string())
         .selected(view.session.comments.panel.filter.is_active())

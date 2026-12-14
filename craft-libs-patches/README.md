@@ -25,3 +25,5 @@ again from that revision and re-apply the change (or drop the patch if upstream 
 - `src/ui/*/stories.rs`: the stories' threads name no title.
 - `Cargo.toml`: as for ui-contract; the lib's own test target is off (`test = false`).
 - `src/ui/comments.rs`: a card with a title is named by it first (its accessible name).
+- `CommentsPanelState::titles_only` (in `src/ui/comments.rs`) and `CommentRow::compact` (in `src/ui/comments/row.rs`):
+  a titles-only list, where each card but the lead's shows its title (else its comment's first line) and its author.
