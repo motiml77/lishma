@@ -20,7 +20,8 @@ permissions:
 
 concurrency:
   group: pdfcraft-windows-${{ github.ref }}
-  cancel-in-progress: true
+  # A run in progress finishes (and saves its cache); the next one waits for it.
+  cancel-in-progress: false
 
 jobs:
   windows-x64:
