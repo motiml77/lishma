@@ -457,6 +457,26 @@ pub struct DrawOptions {
     pub erase: EraseMode,
     /// The eraser's radius, in screen points.
     pub eraser_radius: f32,
+    /// lishma: Ink and freehand highlight strokes are straight lines, from where the drag began to the pointer, as
+    /// they are while Shift is held; one within [`STRAIGHT_SNAP_DEGREES`] of level or plumb goes level or plumb.
+    pub straight: bool,
+}
+
+/// How near level or plumb (in degrees) a straight stroke goes exactly level or plumb.
+pub const STRAIGHT_SNAP_DEGREES: f64 = 10.0;
+
+/// The end of a straight stroke from `start` toward `to`: level when it is within [`STRAIGHT_SNAP_DEGREES`] of level,
+/// plumb when within as much of plumb, else `to` itself.
+pub fn straight_end(start: Point, to: Point) -> Point {
+    let (dx, dy) = ((to.x - start.x).abs(), (to.y - start.y).abs());
+    let near = STRAIGHT_SNAP_DEGREES.to_radians().tan();
+    if dy <= dx * near {
+        Point::new(to.x, start.y)
+    } else if dx <= dy * near {
+        Point::new(start.x, to.y)
+    } else {
+        to
+    }
 }
 
 impl Default for AnnotateTool {
@@ -993,6 +1013,7 @@ impl CanvasTool for AnnotateTool {
         let Some(reading) = read(cx, pointer.pos) else { return };
         let lock = self.select_options.shift_lock;
         let by_strokes = self.draw_options.erase == EraseMode::Strokes;
+        let straight = self.draw_options.straight || pointer.mods.shift;
         let Some(gesture) = self.gesture.as_mut() else { return };
         let mut events = Vec::new();
         match gesture {
@@ -1006,6 +1027,11 @@ impl CanvasTool for AnnotateTool {
             }
             Drag::Marquee { current, .. } | Drag::Shape { current, .. } | Drag::Markup { current, .. } => *current = reading.at,
             Drag::Place { current, .. } => *current = clamp_to(reading.page, reading.at),
+            // lishma: a straight stroke is its start and the pointer's straightened end.
+            Drag::Stroke(points) if straight => {
+                let start = points.first().copied().unwrap_or(reading.at);
+                *points = vec![start, straight_end(start, reading.at)];
+            }
             Drag::Stroke(points) => points.push(reading.at),
             Drag::Erase { path, .. } if !by_strokes => path.push(reading.at),
             Drag::Erase { path, crossed } => {

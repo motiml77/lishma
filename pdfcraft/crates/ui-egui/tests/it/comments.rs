@@ -991,6 +991,36 @@ fn pen_paths(h: &Harness<'static, PdfCraftApp>) -> usize {
     out
 }
 
+/// Straight lines on (or Shift held), a pen stroke dragged through a point well off its line is one straight line:
+/// a nearly level drag goes exactly level, so the drawing is no taller than its line. Off, the same drag keeps its
+/// bend. (A line of a scanned book marked, or underlined, where its words are a picture.)
+#[test]
+fn straight_lines_make_a_bent_drag_one_level_line() {
+    let drawn_height = |straight: bool| {
+        let (mut h, jobs) = pen_harness();
+        h.state_mut().comment_prefs.straight_strokes = straight;
+        h.run_steps(1);
+        let (a, bend, b) = (at(&h, 40.0, 100.0), at(&h, 120.0, 140.0), at(&h, 240.0, 104.0));
+        h.hover_at(a);
+        h.run_steps(1);
+        h.drag_at(a);
+        h.run_steps(1);
+        for p in [a + (bend - a) * 0.5, bend, bend + (b - bend) * 0.5, b] {
+            h.hover_at(p);
+            h.run_steps(1);
+        }
+        h.drop_at(b);
+        h.run_steps(3);
+        support::settle_held(&mut h, &jobs);
+        let doc = h.state().session.get(h.state().views[0].id).unwrap();
+        let ink = doc.info.annotations.iter().find(|a| a.subtype == "Ink").expect("the stroke is a drawing");
+        (ink.rect[3] - ink.rect[1]).abs()
+    };
+    let (bent, straight) = (drawn_height(false), drawn_height(true));
+    assert!(bent > 30.0, "freehand, the drag keeps its bend ({bent} pt tall)");
+    assert!(straight < 2.0 * PEN_WIDTH as f32 + 2.0, "straight, it is one level line as tall as the pen ({straight} pt)");
+}
+
 /// #1858: on release the live stroke is replaced by the committed annotation, but the page
 /// raster that draws it arrives later. The stroke stays painted from its points meanwhile.
 #[test]

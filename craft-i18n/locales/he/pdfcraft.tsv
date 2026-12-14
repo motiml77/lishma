@@ -3329,3 +3329,5 @@ document scrollbar width	Wide	רחב
 	Comment title	כותרת ההערה
 	A short title, shown over the comment in the Comments panel	כותרת קצרה, שמוצגת מעל ההערה בחלונית ההערות
 	Titles only	כותרות בלבד
+	Straight lines	קווים ישרים
+	Draw straight lines: a line near level goes exactly level. Shift draws one straight line either way.	ציור קווים ישרים: קו שקרוב לאופקי נעשה אופקי בדיוק. Shift מצייר קו ישר אחד גם כשהאפשרות כבויה.

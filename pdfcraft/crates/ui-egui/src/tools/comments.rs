@@ -377,6 +377,9 @@ pub struct CommentPrefs {
     pub group_tool: [CommentTool; 3],
     /// Hide hover previews on highlight annotations when they contain no comment text beyond the author.
     pub hide_empty_highlight_hover: bool,
+    /// The pen and the freehand highlighter draw straight lines (Shift draws one with either setting): a line of a
+    /// book marked, or an underline drawn under words that are a picture.
+    pub straight_strokes: bool,
 }
 
 impl Default for CommentPrefs {
@@ -388,6 +391,7 @@ impl Default for CommentPrefs {
             pinned: false,
             group_tool: [CommentTool::Note, CommentTool::Highlight, CommentTool::Ink],
             hide_empty_highlight_hover: false,
+            straight_strokes: false,
         }
     }
 }

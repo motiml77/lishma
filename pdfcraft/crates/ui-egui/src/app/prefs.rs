@@ -209,6 +209,7 @@ impl PdfCraftApp {
             author: Some(self.comment_prefs.author.clone()),
             hide_empty_highlight_hover: Some(self.comment_prefs.hide_empty_highlight_hover),
             comment_tool_pinned: Some(self.comment_prefs.pinned),
+            comment_straight_strokes: Some(self.comment_prefs.straight_strokes),
         };
         let styles: Vec<serde_json::Value> = self
             .comment_prefs
@@ -574,6 +575,9 @@ impl PdfCraftApp {
         }
         if let Some(pinned) = v.comment_tool_pinned {
             self.comment_prefs.pinned = pinned;
+        }
+        if let Some(straight) = v.comment_straight_strokes {
+            self.comment_prefs.straight_strokes = straight;
         }
     }
 

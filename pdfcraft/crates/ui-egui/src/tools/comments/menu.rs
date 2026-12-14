@@ -297,6 +297,17 @@ pub(crate) fn quick_bar_controls(ui: &mut egui::Ui, tool: CommentTool, prefs: &m
     let mut pinned = prefs.pinned;
     ToggleButton::new(tl!("Keep tool selected"), Bind::bound(&mut pinned)).icon(IconId::new("pin")).icon_only().show(ui);
     prefs.pinned = pinned;
+    // The pen and the freehand highlighter: straight lines (a book's line marked, an underline under words that are a
+    // picture); Shift draws one straight line with either setting.
+    if matches!(tool, CommentTool::Ink | CommentTool::FreehandHighlight) {
+        let mut straight = prefs.straight_strokes;
+        ToggleButton::new(tl!("Straight lines"), Bind::bound(&mut straight))
+            .icon(IconId::new("minus"))
+            .icon_only()
+            .tooltip(tl!("Draw straight lines: a line near level goes exactly level. Shift draws one straight line either way."))
+            .show(ui);
+        prefs.straight_strokes = straight;
+    }
     popover_from(
         ui,
         tl!("Colour"),

@@ -227,6 +227,7 @@ impl CanvasTool for CommentsTool<'_> {
         draw.ink = InkStrokes::PerStroke;
         draw.erase = EraseMode::Path;
         draw.eraser_radius = eraser_radius(eraser_width);
+        draw.straight = self.prefs.is_some_and(|prefs| prefs.straight_strokes);
         // The options are builders over the owned tool: rebuilt from the tool taken out, its gesture kept.
         let mut built = std::mem::take(self.annotate).select_options(select).draw_options(draw);
         // The snap reads the page's displayed units; the tool asks in document space.

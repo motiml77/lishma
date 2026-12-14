@@ -27,3 +27,6 @@ again from that revision and re-apply the change (or drop the patch if upstream 
 - `src/ui/comments.rs`: a card with a title is named by it first (its accessible name).
 - `CommentsPanelState::titles_only` (in `src/ui/comments.rs`) and `CommentRow::compact` (in `src/ui/comments/row.rs`):
   a titles-only list, where each card but the lead's shows its title (else its comment's first line) and its author.
+- `src/ui/annotate/tool.rs`: `DrawOptions::straight` (and Shift, with either setting) draws Ink and freehand highlight
+  strokes as straight lines from the drag's start to the pointer, level or plumb within `STRAIGHT_SNAP_DEGREES`
+  (`straight_end`).
