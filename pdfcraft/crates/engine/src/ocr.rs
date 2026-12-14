@@ -474,7 +474,8 @@ fn tesseract_version(program: &str) -> Option<String> {
 pub fn tesseract_program_path(configured: Option<&str>) -> Option<String> {
     match configured {
         Some(p) => Some(p.to_string()),
-        None => pdfcraft_ocr::tesseract::path_search().map(|p| p.to_string_lossy().into_owned()),
+        // The copy installed with the app first, as `TesseractCli::find` takes it.
+        None => pdfcraft_ocr::tesseract::bundled().or_else(pdfcraft_ocr::tesseract::path_search).map(|p| p.to_string_lossy().into_owned()),
     }
 }
 

@@ -69,6 +69,9 @@
       <Directory Id="CraftSuiteFolder" Name="ArtCraft">
         <Directory Id="INSTALLFOLDER" Name="PdfCraft">
         <Directory Id="ModelsFolder" Name="models" />
+        <?ifdef TesseractDir ?>
+        <Directory Id="TesseractFolder" Name="tesseract" />
+        <?endif?>
       </Directory>
       </Directory>
     </StandardDirectory>
@@ -81,6 +84,9 @@
       <?endif?>
       <ComponentGroupRef Id="PdfcraftFiles" />
       <ComponentGroupRef Id="PdfcraftModels" />
+      <?ifdef TesseractDir ?>
+      <ComponentGroupRef Id="PdfcraftTesseract" />
+      <?endif?>
     </Feature>
 
   <Property Id="CRAFT_OPTION_1_M" Secure="yes"><RegistrySearch Id="CRAFT_OPTION_1_MSearch" Root="HKLM" Key="Software\Classes\SystemFileAssociations\.pdf\shell\PdfCraft.Edit" Type="raw" />
@@ -231,5 +237,13 @@
     <ComponentGroup Id="PdfcraftModels" Directory="ModelsFolder">
       <Files Include="$(var.ModelsDir)\*" />
     </ComponentGroup>
+
+    <!-- lishma: Tesseract with its language data (package.ps1, PDFCRAFT_TESSERACT_DIR), in tesseract\ beside
+         pdfcraft.exe, where the app finds it and points it at its tessdata\. -->
+    <?ifdef TesseractDir ?>
+    <ComponentGroup Id="PdfcraftTesseract" Directory="TesseractFolder">
+      <Files Include="$(var.TesseractDir)\**" />
+    </ComponentGroup>
+    <?endif?>
   </Fragment>
 </Wix>

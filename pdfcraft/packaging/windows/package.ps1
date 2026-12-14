@@ -132,6 +132,18 @@ if (-not (Test-Path (Join-Path $Models 'ATTRIBUTION.txt')) -or -not (Get-ChildIt
   throw "no OCR models in $Models after cargo xtask models"
 }
 
+# ---- Tesseract (lishma) -------------------------------------------------------------------------
+# With PDFCRAFT_TESSERACT_DIR (a folder holding tesseract.exe, its DLLs, licences and tessdata\), the MSI and the
+# portable zip carry it as tesseract\ beside pdfcraft.exe, where the app looks for it first (after a location the
+# user set) and points it at its own tessdata\.
+$Tesseract = $null
+if ($env:PDFCRAFT_TESSERACT_DIR) {
+  if (-not (Test-Path (Join-Path $env:PDFCRAFT_TESSERACT_DIR 'tesseract.exe'))) { throw "no tesseract.exe in $env:PDFCRAFT_TESSERACT_DIR" }
+  $Tesseract = Join-Path $Stage 'tesseract'
+  Copy-Item -Recurse $env:PDFCRAFT_TESSERACT_DIR $Tesseract
+}
+# ---- end Tesseract -----------------------------------------------------------------------------
+
 # ---- font notices for the MSI ------------------------------------------------------------------
 # The portable ZIP already carries these notices; stage the complete files before MSI creation too.
 $Docs = Join-Path $Stage 'font-licences'
@@ -151,11 +163,13 @@ if ($env:CRAFT_FONTS_DIR) {
 
 # ---- MSI ---------------------------------------------------------------------------------------
 $Msi = Join-Path $Dist "pdfcraft-$Version-windows-$Arch.msi"
+$TesseractArgs = if ($Tesseract) { @('-d', "TesseractDir=$Tesseract") } else { @() }
 Invoke-Native 'wix build' {
   wix build (Join-Path $PSScriptRoot 'pdfcraft.wxs') -arch $Arch `
     (Join-Path $PSScriptRoot 'installer-ui.wxs') `
     -d "Version=$MsiVersion" -d "BinDir=$Stage" -d "ModelsDir=$Models" -d "IconPath=$(Join-Path $Root 'assets\app-icon\pdfcraft.ico')" `
     -d "DocsDir=$Docs" -d "HasCraftFontLicences=$HasCraftFontLicences" `
+    @TesseractArgs `
     -o $Msi
 }
 # Inspect the built MSI, not just the XML, before signing/publishing it. In a child process, so
@@ -179,6 +193,7 @@ foreach ($f in 'NOTICE', 'LICENSE-document.txt') {
   Copy-Item (Join-Path $Stage $f) $Portable
 }
 Copy-Item -Recurse $Models (Join-Path $Portable 'models')
+if ($Tesseract) { Copy-Item -Recurse $Tesseract (Join-Path $Portable 'tesseract') }
 foreach ($f in 'README.md', 'LICENSE', 'LICENSE-MIT', 'LICENSE-APACHE') {
   $p = Join-Path $Root $f
   if (Test-Path $p) { Copy-Item $p $Portable }

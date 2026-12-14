@@ -27,7 +27,7 @@ jobs:
   windows-x64:
     name: Windows x64 (MSI + portable zip)
     runs-on: windows-latest
-    timeout-minutes: 150
+    timeout-minutes: 180
     env:
       CARGO_TERM_COLOR: always
       # Every language's interface faces, as upstream releases embed them, with lishma's bold Hebrew face added.
@@ -79,6 +79,60 @@ jobs:
         run: |
           dotnet tool install --global wix --version 5.0.2
           if ($LASTEXITCODE -ne 0) { throw 'WiX installation failed.' }
+
+      # Tesseract for Windows, as UB Mannheim builds it (Apache-2.0, with its libraries' licences), unpacked from its
+      # installer without running it, with the accurate (tessdata_best) Hebrew and English models: package.ps1 puts
+      # it in tesseract\ beside pdfcraft.exe (PDFCRAFT_TESSERACT_DIR), where PdfCraft finds it.
+      - name: Stage Tesseract with Hebrew
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESSERACT_TAG: v5.5.0.20241111
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'tesseract-setup'
+          New-Item -ItemType Directory -Force -Path $work | Out-Null
+          gh release download $env:TESSERACT_TAG --repo UB-Mannheim/tesseract --pattern 'tesseract-ocr-w64-setup-*.exe' --dir $work
+          if ($LASTEXITCODE -ne 0) {
+            Write-Output "::warning::Tesseract $env:TESSERACT_TAG not found; taking UB Mannheim's latest release"
+            gh release download --repo UB-Mannheim/tesseract --pattern 'tesseract-ocr-w64-setup-*.exe' --dir $work
+            if ($LASTEXITCODE -ne 0) { throw 'could not download Tesseract for Windows' }
+          }
+          $setup = Get-ChildItem $work -Filter 'tesseract-ocr-w64-setup-*.exe' | Select-Object -First 1
+          Write-Output "Tesseract installer: $($setup.Name), SHA-256 $((Get-FileHash $setup.FullName -Algorithm SHA256).Hash)"
+          $raw = Join-Path $work 'raw'
+          7z x $setup.FullName "-o$raw" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw '7z could not unpack the Tesseract installer' }
+          $exe = Get-ChildItem $raw -Recurse -Filter 'tesseract.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'no tesseract.exe in the Tesseract installer' }
+          $from = $exe.Directory.FullName
+          $dir = Join-Path $env:RUNNER_TEMP 'tesseract'
+          New-Item -ItemType Directory -Force -Path (Join-Path $dir 'tessdata'), (Join-Path $dir 'licences') | Out-Null
+          Copy-Item $exe.FullName $dir
+          Get-ChildItem $from -Filter '*.dll' | Copy-Item -Destination $dir
+          foreach ($sub in 'configs', 'tessconfigs') {
+            $p = Join-Path $from "tessdata\$sub"
+            if (Test-Path $p) { Copy-Item -Recurse $p (Join-Path $dir 'tessdata') }
+          }
+          $osd = Join-Path $from 'tessdata\osd.traineddata'
+          if (Test-Path $osd) { Copy-Item $osd (Join-Path $dir 'tessdata') }
+          Get-ChildItem $raw -Recurse -File | Where-Object { $_.Name -match '(?i)licen[cs]e|copying|notice' } | ForEach-Object {
+            Copy-Item $_.FullName (Join-Path $dir "licences\$($_.Directory.Name)-$($_.Name)") -Force
+          }
+          foreach ($lang in 'heb', 'eng') {
+            $url = "https://github.com/tesseract-ocr/tessdata_best/raw/main/$lang.traineddata"
+            Invoke-WebRequest -Uri $url -OutFile (Join-Path $dir "tessdata\$lang.traineddata")
+          }
+          Set-Content -Path (Join-Path $dir 'README.txt') -Value @(
+            "Tesseract OCR ($($setup.Name), UB Mannheim's Windows build), Apache License 2.0; its libraries' licences are in licences\.",
+            'tessdata\heb.traineddata and eng.traineddata: tesseract-ocr/tessdata_best, Apache License 2.0.',
+            'PdfCraft runs this copy for text recognition (Scan & OCR) and points it at tessdata\ here.'
+          )
+          $env:TESSDATA_PREFIX = Join-Path $dir 'tessdata'
+          $langs = & (Join-Path $dir 'tesseract.exe') --list-langs 2>&1 | Out-String
+          Write-Output $langs
+          if ($langs -notmatch '(?m)^heb\s*$' -or $langs -notmatch '(?m)^eng\s*$') { throw 'the staged Tesseract does not list heb and eng' }
+          Get-ChildItem -Recurse $dir | Measure-Object -Property Length -Sum | ForEach-Object { Write-Output "staged $($_.Count) files, $([math]::Round($_.Sum / 1MB, 1)) MB" }
+          "PDFCRAFT_TESSERACT_DIR=$dir" >> $env:GITHUB_ENV
 
       - name: Cache cargo
         uses: actions/cache@v4

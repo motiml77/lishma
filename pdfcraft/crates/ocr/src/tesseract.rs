@@ -92,6 +92,26 @@ fn locate(configured: Option<std::ffi::OsString>, search: impl FnOnce() -> Optio
     }
 }
 
+/// The folder beside the app's executable that holds a Tesseract installed with it: the program and its `tessdata`.
+pub const BUNDLED_FOLDER: &str = "tesseract";
+
+/// The Tesseract installed with the app, in [`BUNDLED_FOLDER`] beside its executable, if there is one.
+pub fn bundled() -> Option<PathBuf> {
+    bundled_in(std::env::current_exe().ok()?.parent()?)
+}
+
+/// The executable `tesseract` in `dir`'s [`BUNDLED_FOLDER`], if there is one.
+fn bundled_in(dir: &Path) -> Option<PathBuf> {
+    program_file_names().iter().map(|name| dir.join(BUNDLED_FOLDER).join(name)).find(|p| program_is_executable(p))
+}
+
+/// The language data of `program` when it is a copy installed with the app (it sits in a [`BUNDLED_FOLDER`] that
+/// holds a `tessdata` folder); `None` for any other copy.
+fn bundled_tessdata(program: &Path) -> Option<PathBuf> {
+    let folder = program.parent().filter(|f| f.file_name().is_some_and(|n| n == BUNDLED_FOLDER))?;
+    Some(folder.join("tessdata")).filter(|d| d.is_dir())
+}
+
 /// The first `tesseract` on the PATH that is an existing executable file. Entries that are not
 /// absolute are refused: a relative PATH entry resolves against the caller's working
 /// directory, which is neither stable nor a safe place to find a program. Also named by
@@ -264,6 +284,9 @@ fn version_line(stdout: &str, stderr: &str) -> Option<String> {
 /// once.
 pub struct TesseractCli {
     program: PathBuf,
+    /// The language data of a copy installed with the app ([`bundled_in`]): its `tessdata` folder, which the program
+    /// is pointed at (`TESSDATA_PREFIX`); `None` for any other copy, which finds its own.
+    tessdata: Option<PathBuf>,
     /// The timeout and the output cap are fields so tests can shorten them.
     timeout: Duration,
     max_output: u64,
@@ -275,7 +298,8 @@ pub struct TesseractCli {
 impl TesseractCli {
     /// The program at `path` (a user preference; never taken from document data).
     pub fn new(program: PathBuf) -> TesseractCli {
-        TesseractCli { program, timeout: TIMEOUT, max_output: MAX_OUTPUT, probed: AtomicU8::new(0), langs: Mutex::new(Vec::new()) }
+        let tessdata = bundled_tessdata(&program);
+        TesseractCli { program, tessdata, timeout: TIMEOUT, max_output: MAX_OUTPUT, probed: AtomicU8::new(0), langs: Mutex::new(Vec::new()) }
     }
 
     /// The program this engine runs (`ocr_status` names it).
@@ -313,7 +337,7 @@ impl TesseractCli {
     /// A `PDFCRAFT_TESSERACT` that is set but invalid fails closed: it is never replaced by
     /// the PATH search.
     pub fn find() -> Option<TesseractCli> {
-        TesseractCli::at(locate(std::env::var_os("PDFCRAFT_TESSERACT"), path_search)?)
+        TesseractCli::at(locate(std::env::var_os("PDFCRAFT_TESSERACT"), || bundled().or_else(path_search))?)
     }
 
     /// Run `tesseract --list-langs` and parse it; also decides [`TesseractCli::available`].
@@ -384,6 +408,7 @@ impl TesseractCli {
                 .envs(std::env::vars().filter(|(k, _)| {
                     k.eq_ignore_ascii_case("TESSDATA_PREFIX") || k.eq_ignore_ascii_case("PATH") || k.eq_ignore_ascii_case("SystemRoot")
                 }))
+                .envs(self.tessdata.iter().map(|data| ("TESSDATA_PREFIX", data)))
                 .env("TMP", &dir.path)
                 .env("TEMP", &dir.path)
                 .spawn()
@@ -1086,5 +1111,32 @@ mod process_tests {
                    5\t1\t1\t1\t1\t3\t110\t10\t5\t12\t90\t\u{200f}\n";
         let words: Vec<String> = parse_tsv(tsv).into_iter().flat_map(|l| l.words).map(|w| w.text).collect();
         assert_eq!(words, ["PDF", "עם"], "a word that was only a mark is no word");
+    }
+
+    /// A copy installed with the app is found in its folder beside the executable and is pointed at its own language
+    /// data; a copy elsewhere is not.
+    #[cfg(unix)]
+    #[test]
+    fn a_copy_installed_with_the_app_reads_its_own_language_data() {
+        let dir = std::env::temp_dir().join(format!("pdfcraft-ocr-bundled-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let folder = dir.join(BUNDLED_FOLDER);
+        std::fs::create_dir_all(folder.join("tessdata")).unwrap();
+        let program = folder.join("tesseract");
+        // `printenv` stands in for the program (a link, so no script is written and run: a file being written can't
+        // be run): the run prints the data prefix it was given.
+        let Some(printenv) = ["/usr/bin/printenv", "/bin/printenv"].into_iter().map(Path::new).find(|p| p.exists()) else { return };
+        std::os::unix::fs::symlink(printenv, &program).unwrap();
+        assert_eq!(bundled_in(&dir).as_deref(), Some(program.as_path()));
+        let t = TesseractCli::new(program.clone());
+        let out = t.run(&["TESSDATA_PREFIX"], t.timeout, t.max_output).unwrap();
+        assert_eq!(out.trim(), folder.join("tessdata").to_string_lossy(), "the run reads the copy's own tessdata");
+        // Elsewhere (not in a folder of that name) the program finds its own data.
+        let other = dir.join("elsewhere");
+        std::fs::create_dir_all(other.join("tessdata")).unwrap();
+        std::os::unix::fs::symlink(printenv, other.join("tesseract")).unwrap();
+        assert_eq!(TesseractCli::new(other.join("tesseract")).tessdata, None);
+        assert_eq!(bundled_in(&other), None, "no tesseract folder there");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
