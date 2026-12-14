@@ -1270,7 +1270,7 @@ mod process_tests {
         std::os::unix::fs::symlink(printenv, &program).unwrap();
         assert_eq!(bundled_in(&dir).as_deref(), Some(program.as_path()));
         let t = TesseractCli::new(program.clone());
-        let out = t.run(&["TESSDATA_PREFIX"], t.timeout, t.max_output).unwrap();
+        let (out, _) = t.run_capture(&["TESSDATA_PREFIX"], t.timeout, t.max_output).unwrap();
         assert_eq!(out.trim(), folder.join("tessdata").to_string_lossy(), "the run reads the copy's own tessdata");
         // Elsewhere (not in a folder of that name) the program finds its own data.
         let other = dir.join("elsewhere");

@@ -2452,9 +2452,18 @@ mod tests {
         let page = |w: u32, h: u32| export::encode_png(w, h, &vec![255; (w * h * 4) as usize]).unwrap();
         let bytes = s.create_from_images(&[("300.png".into(), page(2480, 3508)), ("216.png".into(), page(1785, 2526))]).unwrap();
         let id = s.open("scan.pdf", None, bytes, None).unwrap();
-        for settings in [OcrSettings { auto_rotate: true, ..Default::default() }, OcrSettings { deskew: true, ..Default::default() }] {
+        // Turning the page (auto_rotate, deskew) keeps each scan at its own resolution, so neither page is enlarged
+        // at all; denoise works at 300 dpi and enlarges the 216 dpi page to it, measured on the sheet.
+        let native = [[2480, 3508], [1785, 2526]];
+        let at_300 = [[2480, 3508], [2480, 3509]];
+        let turn_only = |s: OcrSettings| OcrSettings { remove_lines: false, ..s };
+        for (settings, wants) in [
+            (turn_only(OcrSettings { auto_rotate: true, deskew: false, ..Default::default() }), native),
+            (turn_only(OcrSettings { deskew: true, ..Default::default() }), native),
+            (turn_only(OcrSettings { deskew: false, denoise: true, ..Default::default() }), at_300),
+        ] {
             let mut steps = s.ocr_job(id, &[], settings).unwrap().steps();
-            for want in [[2480, 3508], [2480, 3509]] {
+            for want in wants {
                 let shot = match steps.next_page() {
                     Some(Ok(shot)) => shot,
                     Some(Err(skipped)) => panic!("page {} skipped: {:?}", skipped.page, skipped.skipped),
