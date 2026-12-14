@@ -3,7 +3,8 @@
 התיקייה הזו היא עותק של PdfCraft (עורך וקורא PDF בקוד פתוח, ב-Rust) מאת ArtCraft.
 
 - מקור: https://github.com/storytold/pdfcraft
-- נלקח מ-commit: `8d72729cffdcdcb632da41a5f84075551330ca3a` (main, 2026-12-13)
+- נלקח מ-commit: `8d72729cffdcdcb632da41a5f84075551330ca3a` (main, 2026-12-13), ועודכן ל-`20e64fb6a0dd2d060657bb49e7ff40a9bebb9ff1` (main, 2026-12-14)
+- גרסה: 0.23.3 — מעל הגרסה הרשמית האחרונה (0.23.2), כדי שההתקנה תעלה מעליה
 - רישיון: MIT או Apache-2.0 — ראה `LICENSE-MIT`, `LICENSE-APACHE` ו-`NOTICE` (חובה לשמור אותם).
 
 העבודה והשיפורים נעשים כאן, בתוך הריפו `lishma`. כללי העבודה של הפרויקט נמצאים ב-`AGENTS.md`

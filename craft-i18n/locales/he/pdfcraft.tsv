@@ -3331,3 +3331,6 @@ document scrollbar width	Wide	רחב
 	Titles only	כותרות בלבד
 	Straight lines	קווים ישרים
 	Draw straight lines: a line near level goes exactly level. Shift draws one straight line either way.	ציור קווים ישרים: קו שקרוב לאופקי נעשה אופקי בדיוק. Shift מצייר קו ישר אחד גם כשהאפשרות כבויה.
+	Footer excluded from text selection (% of page height)	תחתית עמוד שלא נכללת בבחירת טקסט (% מגובה העמוד)
+	Skip text in the bottom part of each page when selecting and copying. Set to 0 to include the whole page.	דילוג על טקסט בחלק התחתון של כל עמוד בבחירה ובהעתקה. 0 כולל את כל העמוד.
+	JavaScript is turned off (Preferences → JavaScript).	JavaScript כבוי (העדפות ← JavaScript).

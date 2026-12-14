@@ -26,6 +26,7 @@ pub mod addons;
 pub mod confidence;
 pub mod direction;
 pub mod hebrew;
+pub mod languages;
 pub mod merge;
 mod ocrs;
 mod pitch;
@@ -38,7 +39,8 @@ pub use confidence::{ConfidenceBand, band_for, is_suspect, low_confidence};
 pub use direction::{reads_right_to_left, visual_chars};
 pub use merge::{MergeStrategy, StrategyOutcome, mean_confidence, recognize_with_strategy, rover_merge};
 pub use ocrs::{
-    ALPHABET, BUILT_IN_LANGUAGES, DETECTION_MODEL, DETECTION_MODEL_SHA256, Models, Ocr, OcrsRecognizer, RECOGNITION_MODEL, RECOGNITION_MODEL_SHA256,
+    ALPHABET, BUILT_IN_LANGUAGES, DETECTION_MODEL, DETECTION_MODEL_SHA256, MODEL_PAIRS, Models, Ocr, OcrsRecognizer, RECOGNITION_MODEL,
+    RECOGNITION_MODEL_SHA256,
 };
 
 /// The document languages on offer (ISO 639-1 code, English name): those the built-in models read
