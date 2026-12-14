@@ -3,3 +3,4 @@
 # Lines starting with '#' and blank lines are ignored. Apps read this file from their build.rs when
 # CRAFT_FONTS_DIR is set (see docs/integration.md), so keep the format this simple.
 Noto Sans Hebrew | Regular | fonts/noto-sans-hebrew/NotoSansHebrew-Regular.ttf | Hebr | OFL-1.1 | fonts/noto-sans-hebrew/OFL.txt | 671951828bd5c95db818e5bb12dcea2d0c0dda00311888522be061ee6835125e | https://github.com/notofonts/hebrew/releases/tag/NotoSansHebrew-v3.001
+Noto Sans Hebrew | Bold | fonts/noto-sans-hebrew/NotoSansHebrew-Bold.ttf | Hebr | OFL-1.1 | fonts/noto-sans-hebrew/OFL.txt | 96f88305d31a8432f0fe6648c853cb9ef77db8e52ada8948ed0c577037d45423 | https://github.com/notofonts/hebrew/releases/tag/NotoSansHebrew-v3.001

@@ -1,0 +1,105 @@
+# Builds lishma's PdfCraft (pdfcraft/, with the Hebrew catalogs in craft-i18n/, the craft-libs patches in
+# craft-libs-patches/ and the bold Hebrew face in craft-fonts/) into a Windows x64 installer and a portable zip,
+# through upstream's own packaging script (pdfcraft/packaging/windows/package.ps1). Nothing is signed or released:
+# the MSI and the zip are this run's artifacts (Actions ▸ the run ▸ Artifacts).
+name: PdfCraft Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/busy-faraday-6x3fyh]
+    paths:
+      - "pdfcraft/**"
+      - "craft-i18n/**"
+      - "craft-fonts/**"
+      - "craft-libs-patches/**"
+      - ".github/workflows/pdfcraft-windows.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pdfcraft-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-x64:
+    name: Windows x64 (MSI + portable zip)
+    runs-on: windows-latest
+    timeout-minutes: 150
+    env:
+      CARGO_TERM_COLOR: always
+      # Every language's interface faces, as upstream releases embed them, with lishma's bold Hebrew face added.
+      CRAFT_FONTS_DIR: ${{ github.workspace }}\craft-fonts-full
+      CRAFT_FONTS_REQUIRED: "1"
+      DIST: ${{ github.workspace }}\dist
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # The craft-fonts commit upstream PdfCraft's releases pin (pdfcraft/.github/workflows/release.yml).
+      - name: Check out craft-fonts
+        uses: actions/checkout@v4
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts-full
+          persist-credentials: false
+
+      - name: Add lishma's faces to craft-fonts
+        shell: pwsh
+        run: |
+          $full = Join-Path $env:GITHUB_WORKSPACE 'craft-fonts-full'
+          $mine = Join-Path $env:GITHUB_WORKSPACE 'craft-fonts'
+          $manifest = Join-Path $full 'fonts\manifest.txt'
+          $present = Get-Content $manifest
+          foreach ($line in Get-Content (Join-Path $mine 'fonts\manifest.txt')) {
+            if ($line -match '^\s*(#|$)') { continue }
+            $file = ($line -split '\s*\|\s*')[2]
+            if ($present | Where-Object { $_ -like "*| $file |*" }) { continue }
+            $target = Join-Path $full $file
+            New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
+            Copy-Item (Join-Path $mine $file) $target
+            Add-Content -Path $manifest -Value $line
+            Write-Output "added $file"
+          }
+
+      - name: Install Rust
+        shell: pwsh
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup target add x86_64-pc-windows-msvc
+          rustc --version
+
+      - name: Install WiX 5
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          if ($LASTEXITCODE -ne 0) { throw 'WiX installation failed.' }
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            pdfcraft/target
+          key: pdfcraft-windows-x64-${{ hashFiles('pdfcraft/Cargo.lock') }}
+          restore-keys: pdfcraft-windows-x64-
+
+      - name: Build and package
+        shell: pwsh
+        working-directory: pdfcraft
+        run: ./packaging/windows/package.ps1 -Arch x64
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdfcraft-windows-x64
+          path: |
+            dist/*.msi
+            dist/*.zip
+          if-no-files-found: error
+          retention-days: 30
