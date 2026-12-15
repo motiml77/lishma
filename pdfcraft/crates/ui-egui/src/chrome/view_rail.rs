@@ -101,10 +101,14 @@ fn controls(app: &mut PdfCraftApp, ui: &mut Ui, top: bool) {
         ui.vertical_centered(|ui| Text::new(caption).role(TypeRole::Caption).tooltip(of.clone()).show(ui));
     }
 
-    IconButton::command(IconId::new("chevron_left"), "view.previous_view").show(ui);
-    IconButton::command(IconId::new("chevron_right"), "view.next_view").show(ui);
+    // Page stepping sits right under the page number it changes (up = back a page, down = on a page), so the two
+    // read as one group; a gap then sets the view-history pair (back and forward through where you have looked)
+    // apart from it, since four look-alike arrows in a column read as one confusing block (#rail-clarity).
     IconButton::command(IconId::new("chevron_up"), "view.previous_page").show(ui);
     IconButton::command(IconId::new("chevron_down"), "view.next_page").show(ui);
+    ui.add_space(Env::of(ui).tokens.space.gap.section);
+    IconButton::command(IconId::new("chevron_left"), "view.previous_view").show(ui);
+    IconButton::command(IconId::new("chevron_right"), "view.next_view").show(ui);
 
     // The percent suffix and three digits need the rail's full width, not an icon button's width.
     // In a row the field takes a fixed width, not what is left.
