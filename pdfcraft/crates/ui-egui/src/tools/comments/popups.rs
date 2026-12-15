@@ -258,7 +258,9 @@ pub(crate) fn note_popups(
                     if (s - saved).length() >= 2.0 && zoom.is_finite() && zoom > 0.0 {
                         let turn = info.pages.get(page).map_or(0, |pg| u32::from(pg.rotation)) + u32::from(xf.rot);
                         let on_page = if turn % 180 == 90 { egui::vec2(s.y, s.x) } else { s } * zoom;
-                        let user = super::bridge::screen_to_user_rect(&pcx, Rect::from_min_size(placed.left_top(), on_page));
+                        // lishma: resizing now works from any edge, so a top or start-edge drag moves the window's
+                        // top-left; keep the drag's corner, not the original one, so the new place sticks.
+                        let user = super::bridge::screen_to_user_rect(&pcx, Rect::from_min_size(at.left_top(), on_page));
                         edits.push(Edit::SetAnnotationPopup { page, index: a.index, rect: Some(user), open: None });
                     }
                 } else if at.left_top().distance(rect.left_top()) >= 2.0 {

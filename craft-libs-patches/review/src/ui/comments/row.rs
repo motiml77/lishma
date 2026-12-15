@@ -664,6 +664,38 @@ fn placed(origin: Pos2, width: f32, rtl: bool, rect: Rect) -> Rect {
     }
 }
 
+/// lishma: a channel moved `toward` white (0 keeps it, 1 is white).
+fn mix_white(c: u8, toward: f32) -> u8 {
+    (f32::from(c) + (255.0 - f32::from(c)) * toward).round().clamp(0.0, 255.0) as u8
+}
+
+/// lishma: a channel scaled by `keep` (toward black), for the fold's shade.
+fn darken(c: u8, keep: f32) -> u8 {
+    (f32::from(c) * keep).round().clamp(0.0, 255.0) as u8
+}
+
+/// lishma: the pale face of a sticky note in `color` (yellow without one): the colour thinned halfway to white, so
+/// the ink on it still reads.
+fn sticky_fill(color: Option<[u8; 3]>) -> Color32 {
+    let [r, g, b] = color.unwrap_or([0xFF, 0xD6, 0x5C]);
+    Color32::from_rgb(mix_white(r, 0.5), mix_white(g, 0.5), mix_white(b, 0.5))
+}
+
+/// lishma: paints a sticky-note card: `fill` in a rounded rect, with a folded corner (a darker triangle, `fold`
+/// points on a side) at the bottom-left corner, as a paper note's turned-up corner.
+fn paint_sticky(ui: &mut PaintUi<'_>, rect: Rect, fill: Color32, fold: f32) {
+    let draw = ui.draw();
+    draw.data_fill(&PaintShape::Rect(rect, CornerRadius::same(4)), DataColor::new(fill));
+    let fold = fold.clamp(0.0, rect.width().min(rect.height()) * 0.5);
+    if fold <= 0.0 {
+        return;
+    }
+    let shade = Color32::from_rgb(darken(fill.r(), 0.82), darken(fill.g(), 0.82), darken(fill.b(), 0.82));
+    let (l, b) = (rect.left(), rect.bottom());
+    let tri = vec![Pos2::new(l, b - fold), Pos2::new(l + fold, b), Pos2::new(l, b)];
+    draw.data_fill(&PaintShape::Polygon(tri), DataColor::new(shade));
+}
+
 impl Sink for Paint<'_, '_> {
     fn size(&mut self, spec: Spec, text: &str) -> Vec2 {
         self.ui.draw().layout(&TextRun::new(text).role(spec.role).wrap(Wrap::Line), f32::INFINITY).size()
@@ -900,14 +932,22 @@ impl Component for CommentRow<'_> {
         let rtl = cx.env.direction().is_rtl();
         let now = self.now;
         let age = |then: i64| age_text(&cx.env, then, now);
-        // A balloon card sits over the page, so it carries its own surface and border.
+        // lishma: a comment card is a sticky note in its own colour, with a folded corner, so a card reads as the
+        // note it stands for. A heading (no thread) keeps the plain panel. A balloon card over the page keeps its
+        // surface and border under the sticky.
+        let sticky = self.thread.map(|t| sticky_fill(t.color));
         if self.actions == CardActions::Buttons {
             let shape = PaintShape::Rect(rect, CornerRadius::ZERO);
             ui.draw().fill(&shape, st.card);
             ui.draw().stroke(&shape, StrokeWidth::Thin, st.border);
         }
+        if let Some(fill) = sticky {
+            paint_sticky(ui, rect.shrink(st.gap * 0.5), fill, st.pad * 1.7);
+        }
         if self.selected {
-            ui.draw().fill(&PaintShape::Rect(rect, CornerRadius::ZERO), st.highlight);
+            if sticky.is_none() {
+                ui.draw().fill(&PaintShape::Rect(rect, CornerRadius::ZERO), st.highlight);
+            }
             let bar = if rtl {
                 Rect::from_min_max(Pos2::new(rect.max.x - st.bar_width, rect.min.y), rect.max)
             } else {

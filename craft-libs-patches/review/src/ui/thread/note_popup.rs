@@ -139,6 +139,15 @@ impl NoteBody<'_, '_> {
         let radius = UiTokens::corner(Env::of(ui).tokens.shape.radius.surface);
         let radius = CornerRadius { nw: 0, ne: 0, ..radius };
         ui.painter().set(tint, egui::Shape::rect_filled(area, radius, self.tint_color));
+        // lishma: a folded corner at the bottom-left, so the pop-up reads as a paper sticky note.
+        let fold = (Env::of(ui).tokens.space.gap.inline * 2.0).min(area.width().min(area.height()) * 0.5);
+        if fold > 0.0 {
+            let c = self.tint_color;
+            let shade = Color32::from_rgb(fold_shade(c.r()), fold_shade(c.g()), fold_shade(c.b()));
+            let (l, b) = (area.left(), area.bottom());
+            let tri = vec![pos2(l, b - fold), pos2(l + fold, b), pos2(l, b)];
+            ui.painter().add(egui::Shape::convex_polygon(tri, shade, egui::Stroke::NONE));
+        }
     }
 
     /// The panel of reply `at`: its author line, text and Reply, then the panels of its answers (`answers[at]`), one
@@ -365,9 +374,9 @@ impl<'a> NotePopup<'a> {
             if note.author.is_empty() { note.title.to_owned() } else { words.note_title.fill(&[("kind", note.title), ("author", note.author)]) }
         });
         let age = note.and_then(|note| note.modified).map_or_else(String::new, |then| age_text(&view, then, now));
-        // The grip sits at the lower end corner: the edges are physical, so it moves to the left under right to left.
-        let end = if env.direction.is_rtl() { ResizeEdges::LEFT } else { ResizeEdges::RIGHT };
-        let grip = if allowed { ResizeEdges::BOTTOM.union(end) } else { ResizeEdges::NONE };
+        // lishma: the window resizes from any edge or corner while commenting is allowed, so it is easy to make a
+        // note bigger or smaller; the host keeps its top-left where a top or start-edge drag leaves it.
+        let grip = if allowed { ResizeEdges::ALL } else { ResizeEdges::NONE };
         // A running move or resize shows where the gesture holds the window; the host's rect changes once it commits.
         let shown_at = drafts.placing.get(&id).copied().unwrap_or(window);
         let overlay =
@@ -380,7 +389,7 @@ impl<'a> NotePopup<'a> {
             drafts,
             allowed,
             now,
-            tint_color: Color32::from_rgb(pale(r), pale(g), pale(b)),
+            tint_color: Color32::from_rgb(face(r), face(g), face(b)),
             edge_color: Color32::from_rgb(edge_tone(r), edge_tone(g), edge_tone(b)),
             body: None,
             reply: None,
@@ -458,9 +467,15 @@ fn edge_tone(channel: u8) -> u8 {
     ((u16::from(channel) * 7 + 255 * 3) / 10) as u8
 }
 
-/// A channel of the note's colour thinned with white to a third.
-fn pale(channel: u8) -> u8 {
-    ((u16::from(channel) + 2 * 255) / 3) as u8
+/// lishma: a channel of the sticky note's face: the colour thinned with white by half, so the body reads as a
+/// paper note in the note's own colour while its ink stays legible.
+fn face(channel: u8) -> u8 {
+    ((u16::from(channel) + 255) / 2) as u8
+}
+
+/// lishma: a channel scaled toward black to seven tenths: the shade of the folded corner.
+fn fold_shade(channel: u8) -> u8 {
+    ((u16::from(channel) * 7) / 10) as u8
 }
 
 /// The connector wedge from the mark to the window: its point on the mark where it is nearest the window, and the two
