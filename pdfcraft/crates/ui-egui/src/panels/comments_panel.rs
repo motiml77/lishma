@@ -55,9 +55,29 @@ pub fn kind_label(a: &Annotation) -> &str {
     }
 }
 
-/// The number shown in the header: comments, not their replies or status changes.
+/// The number shown in the header: comments, not their replies or status changes, nor marks nothing was written on
+/// ([`is_bare_mark`]).
 pub fn count(info: &DocInfo) -> usize {
-    info.annotations.iter().filter(|a| a.is_comment()).count()
+    let answered = answered(&info.annotations);
+    info.annotations.iter().filter(|a| a.is_comment() && !is_bare_mark(a, answered.contains(&(a.page, a.index)))).count()
+}
+
+/// A mark on the page (a highlight, an underline, a stroke of the pen or the highlighter) that nothing was written on:
+/// no text, no title and no reply. The list leaves it out: marking a line is not commenting on it. Once its text is
+/// written (double-click it, or Edit text… in its menu), titled or replied to, it is listed like any comment.
+pub(crate) fn is_bare_mark(a: &Annotation, has_replies: bool) -> bool {
+    let mark = matches!(a.subtype.as_str(), "Highlight" | "Underline" | "Squiggly" | "Ink");
+    mark && !has_replies && a.contents.as_deref().is_none_or(|t| t.trim().is_empty()) && title_of(a).is_none()
+}
+
+/// The comments that have a reply (not a status change), by the top of their thread.
+fn answered(annotations: &[Annotation]) -> std::collections::HashSet<(usize, usize)> {
+    let tops = pdfcraft_render::thread_tops(annotations);
+    annotations
+        .iter()
+        .filter(|a| !a.is_group_member() && a.state.is_none())
+        .filter_map(|a| a.parent.map(|parent| tops.get(&(a.page, a.index)).copied().unwrap_or(parent)))
+        .collect()
 }
 
 /// The replies under the header's count, at any depth: not status changes, checkmarks or group
@@ -175,6 +195,9 @@ fn threads(doc: &pdfcraft_engine::Document, prefs: &CommentPrefs) -> (Vec<Commen
         let key = (a.page, a.index);
         let id = thread_id(key.0, key.1);
         let replies = replies.get(&key).map(Vec::as_slice).unwrap_or(&[]);
+        if is_bare_mark(a, !replies.is_empty()) {
+            continue;
+        }
         let mut messages = vec![message(a, false)];
         let mut members = vec![key];
         for r in replies {

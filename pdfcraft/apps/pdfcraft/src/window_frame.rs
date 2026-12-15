@@ -12,6 +12,11 @@
 //! frame. winit puts the styles back whenever it changes the window flags (maximize, restore,
 //! ...), so the guard runs every frame; once they are gone it only reads the style.
 //!
+//! A window without `WS_CAPTION` that is maximized also keeps the rectangle of a framed one, which reaches past
+//! the monitor's edges by the frame's width. Windows takes such a window for a full-screen one and lets it cover
+//! the taskbar; so the guard also keeps a maximized window to the monitor's work area, the screen without the
+//! taskbar.
+//!
 //! The Windows calls go through safe `winsafe` wrappers; the workspace forbids `unsafe`, and
 //! winsafe cannot wrap a raw handle without it, so the window is found among the UI thread's
 //! windows by its handle, as `window_placement` does.
@@ -19,7 +24,7 @@
 use std::sync::Weak;
 
 use winit::raw_window_handle::{HasWindowHandle as _, RawWindowHandle};
-use winsafe::{HWND, HwndPlace, POINT, SIZE, co};
+use winsafe::{HWND, HwndPlace, POINT, RECT, SIZE, co};
 
 /// A guard that keeps `window` borderless; call it once per frame on the UI thread. `None` when
 /// the window's handle is not a Win32 one.
@@ -43,9 +48,10 @@ pub(super) fn guard(window: &std::sync::Arc<winit::window::Window>) -> Option<Bo
     Some(Box::new(guard))
 }
 
-/// Removes `WS_CAPTION`/`WS_BORDER` and has Windows recalculate the frame. A no-op once they are
-/// gone, so it is cheap to call every frame.
+/// Removes `WS_CAPTION`/`WS_BORDER` and has Windows recalculate the frame, and keeps a maximized window off the
+/// taskbar. A no-op once the styles are gone and the window is where it belongs, so it is cheap to call every frame.
 fn strip(hwnd: &HWND) {
+    keep_off_the_taskbar(hwnd);
     let style = hwnd.style();
     let without = borderless(style);
     if without.raw() == style.raw() {
@@ -60,6 +66,32 @@ fn strip(hwnd: &HWND) {
     );
 }
 
+/// A maximized window is moved to fill its monitor's work area exactly.
+fn keep_off_the_taskbar(hwnd: &HWND) {
+    if !hwnd.IsZoomed() {
+        return;
+    }
+    let Ok(window) = hwnd.GetWindowRect() else { return };
+    let Ok(monitor) = hwnd.MonitorFromWindow(co::MONITOR::DEFAULTTONEAREST).GetMonitorInfo() else { return };
+    if let Some(r) = maximized_bounds(window, monitor.rcWork, monitor.rcMonitor) {
+        let _ = hwnd.SetWindowPos(
+            HwndPlace::None,
+            POINT { x: r.left, y: r.top },
+            SIZE { cx: r.right - r.left, cy: r.bottom - r.top },
+            co::SWP::NOZORDER | co::SWP::NOACTIVATE | co::SWP::FRAMECHANGED,
+        );
+    }
+}
+
+/// Where a maximized `window` belongs: the `work` area, when it is somewhere else. A work area as large as the
+/// `monitor` (no taskbar, or one that hides itself) is left to Windows.
+fn maximized_bounds(window: RECT, work: RECT, monitor: RECT) -> Option<RECT> {
+    if work == monitor || window == work || work.right <= work.left || work.bottom <= work.top {
+        return None;
+    }
+    Some(work)
+}
+
 /// `style` without the OS title bar and frame (`WS_CAPTION`, which already includes `WS_BORDER`).
 /// The sizing border (`WS_THICKFRAME`) stays, so edge resizing and Aero snap keep working.
 fn borderless(style: co::WS) -> co::WS {
@@ -68,8 +100,21 @@ fn borderless(style: co::WS) -> co::WS {
 
 #[cfg(test)]
 mod tests {
-    use super::borderless;
-    use winsafe::co;
+    use super::{borderless, maximized_bounds};
+    use winsafe::{RECT, co};
+
+    /// A maximized window reaches past the monitor by its frame; it is brought inside the work area, off the
+    /// taskbar, and left alone once there or when there is no taskbar to keep clear.
+    #[test]
+    fn a_maximized_window_is_kept_off_the_taskbar() {
+        let monitor = RECT { left: 0, top: 0, right: 1920, bottom: 1080 };
+        let work = RECT { bottom: 1040, ..monitor };
+        let maximized = RECT { left: -8, top: -8, right: 1928, bottom: 1088 };
+        let fitted = maximized_bounds(maximized, work, monitor).unwrap();
+        assert!(fitted.bottom <= work.bottom && fitted.top >= monitor.top, "inside the work area: {fitted}");
+        assert!(maximized_bounds(fitted, work, monitor).is_none(), "settled once inside");
+        assert!(maximized_bounds(maximized, monitor, monitor).is_none(), "no taskbar to keep clear");
+    }
 
     #[test]
     fn the_borderless_style_drops_the_caption_and_border_only() {
