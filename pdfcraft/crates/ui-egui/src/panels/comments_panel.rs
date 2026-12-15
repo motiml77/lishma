@@ -64,7 +64,8 @@ pub fn count(info: &DocInfo) -> usize {
 
 /// A mark on the page (a highlight, an underline, a stroke of the pen or the highlighter) that nothing was written on:
 /// no text, no title and no reply. The list leaves it out: marking a line is not commenting on it. Once its text is
-/// written (double-click it, or Edit text… in its menu), titled or replied to, it is listed like any comment.
+/// written (double-click it, or Edit text… or Add a comment in its menu), titled or replied to, it is listed like any
+/// comment.
 pub(crate) fn is_bare_mark(a: &Annotation, has_replies: bool) -> bool {
     let mark = matches!(a.subtype.as_str(), "Highlight" | "Underline" | "Squiggly" | "Ink");
     mark && !has_replies && a.contents.as_deref().is_none_or(|t| t.trim().is_empty()) && title_of(a).is_none()
@@ -174,7 +175,7 @@ fn message(a: &Annotation, deletable: bool) -> craft::review::CommentMessage {
 /// read through `ReviewStates`, so they are no messages. A group (`/RT /Group`, ISO 32000-2
 /// §12.5.6.2) is one comment, its primary's: a subordinate is no reply, and a reply to one is
 /// the group's.
-fn threads(doc: &pdfcraft_engine::Document, prefs: &CommentPrefs) -> (Vec<CommentThread>, ThreadMap) {
+fn threads(doc: &pdfcraft_engine::Document, prefs: &CommentPrefs, writing: Option<ThreadId>) -> (Vec<CommentThread>, ThreadMap) {
     let info = &doc.info;
     let tops = pdfcraft_render::thread_tops(&info.annotations);
     let states = ReviewStates::new(&info.annotations);
@@ -195,7 +196,8 @@ fn threads(doc: &pdfcraft_engine::Document, prefs: &CommentPrefs) -> (Vec<Commen
         let key = (a.page, a.index);
         let id = thread_id(key.0, key.1);
         let replies = replies.get(&key).map(Vec::as_slice).unwrap_or(&[]);
-        if is_bare_mark(a, !replies.is_empty()) {
+        // A bare mark is listed only while its note is being written in the panel.
+        if is_bare_mark(a, !replies.is_empty()) && writing != Some(id) {
             continue;
         }
         let mut messages = vec![message(a, false)];
@@ -336,7 +338,7 @@ pub(crate) fn show(
     nav: &mut Option<Nav>,
 ) -> Option<Edit> {
     let info = &doc.info;
-    let (mut list, map) = threads(doc, prefs);
+    let (mut list, map) = threads(doc, prefs, view.session.comments.panel.editing.as_ref().map(|e| e.0));
     // Keep the panel's selection in step with the page's (clicks on the page, or newly added comments),
     // without disturbing an open inline editor.
     let mut selected_threads = Vec::new();
@@ -510,7 +512,7 @@ pub(crate) fn header(
     prefs: &CommentPrefs,
     enabled: impl Fn(&str) -> bool,
 ) -> Option<&'static str> {
-    let (list, _) = threads(doc, prefs);
+    let (list, _) = threads(doc, prefs, view.session.comments.panel.editing.as_ref().map(|e| e.0));
     let more = IconButton::new(IconSpec::svg(IconId::new("more"))).label(tl!("More options").to_string()).show(ui);
     let hide_all = if doc.comments_hidden() { tl!("Show all comments") } else { tl!("Hide all comments") };
     let rows = [
@@ -595,6 +597,21 @@ mod tests {
         assert_eq!(first, chrono::DateTime::parse_from_rfc3339("2026-12-01T08:02:17+08:00").unwrap().timestamp());
         annotation.modified_pdf = Some("D:20261201080218+08'00'".into());
         assert_eq!(message(&annotation, false).created, first + 1);
+    }
+
+    /// A highlight, underline or stroke nothing was written on is no comment of the list; its text, title or a reply
+    /// makes it one, and a note or a shape is one with nothing written on it.
+    #[test]
+    fn a_mark_is_listed_once_something_is_written_on_it() {
+        let bare = mock_annotation("Highlight", None);
+        assert!(is_bare_mark(&bare, false));
+        assert!(is_bare_mark(&Annotation { contents: Some("  ".into()), ..mock_annotation("Underline", None) }, false), "blank text");
+        assert!(is_bare_mark(&mock_annotation("Ink", Some("FreehandHighlight")), false));
+        assert!(!is_bare_mark(&Annotation { contents: Some("why".into()), ..mock_annotation("Highlight", None) }, false));
+        assert!(!is_bare_mark(&Annotation { subject: Some("Key line".into()), ..mock_annotation("Highlight", None) }, false));
+        assert!(!is_bare_mark(&bare, true), "a reply");
+        assert!(!is_bare_mark(&mock_annotation("Text", None), false), "a note");
+        assert!(!is_bare_mark(&mock_annotation("Square", None), false), "a shape");
     }
 
     #[test]

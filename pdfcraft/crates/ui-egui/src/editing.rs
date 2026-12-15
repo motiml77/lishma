@@ -86,14 +86,8 @@ fn select_after_edit(
                 view.session.comments.select_keys(&[(a.page, n)]);
             }
             view.session.comments.reveal = true;
-            // A new highlight opens its note for typing straight away, as in Acrobat,
-            // unless a note typed into another card is still unsaved.
-            if let (pdfcraft_engine::Shape::TextMarkup { kind: pdfcraft_engine::Markup::Highlight, .. }, Some(n)) = (&a.shape, newest)
-                && a.contents.is_empty()
-                && view.session.comments.panel.editing.is_none()
-            {
-                view.session.comments.open_editor(a.page, n, String::new());
-            }
+            // A new highlight opens no note: marking a line is not commenting on it, and the Comments panel lists it
+            // only once something is written on it (`comments_panel::is_bare_mark`).
         }
         // Markup on a text selection across pages (marked so when it was made,
         // [`crate::DocView::selection_marks_edit`]; other batches of comments, such as Redact's

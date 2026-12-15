@@ -348,8 +348,10 @@ trailer << /Root 1 0 R >>
     assert_eq!(state.comment_prefs.style(CommentTool::Highlight).color, [0.0, 0.47, 0.84], "the tool default still changes");
 }
 
+/// A new highlight opens no note and stays out of the Comments panel: marking a line is not commenting on it. Its
+/// menu's Add a comment writes a note on it there.
 #[test]
-fn a_new_highlight_opens_its_note_for_typing() {
+fn a_new_highlight_is_listed_only_once_a_note_is_written_on_it() {
     let mut h = harness(|app| {
         app.set_option(&egui::Context::default(), "panel", "comments").unwrap();
         app.set_option(&egui::Context::default(), "quick", "highlight").unwrap();
@@ -361,13 +363,18 @@ fn a_new_highlight_opens_its_note_for_typing() {
     };
     drag(&mut h, a, b);
     assert_eq!(comments(&h).len(), 1);
-    assert_eq!(note(&h), Some(String::new()), "the Comments panel edits the new highlight");
+    assert_eq!(note(&h), None, "a new highlight opens no note");
+    assert!(note_editors(&h).is_empty(), "nor a card in the Comments panel");
     assert_eq!(h.state().views[0].session.comments.selection(), vec![(0, 0)]);
-    // An area highlight opens its note too, replacing the empty one.
+    // An area highlight opens none either.
     drag_pt(&mut h, (40.0, 100.0), (140.0, 40.0));
     assert_eq!(comments(&h).len(), 2);
-    assert_eq!(note(&h), Some(String::new()));
+    assert_eq!(note(&h), None);
+    // Add a comment in the area highlight's menu writes its note in the panel.
+    write_on_mark(&mut h, at(&h, 90.0, 70.0));
+    assert_eq!(note(&h), Some(String::new()), "the Comments panel edits the highlight's note");
     assert_eq!(h.state().views[0].session.comments.selection(), vec![(0, 1)], "the editor belongs to the second highlight");
+    assert!(note_editor(&h).is_focused(), "the note takes the keyboard");
     // A note being typed is kept: the next highlight is only selected.
     h.event(egui::Event::Text("typed".into()));
     h.run_steps(2);
@@ -383,6 +390,33 @@ fn note_editor<'a>(h: &'a Harness<'static, PdfCraftApp>) -> egui_kittest::Node<'
     h.query_all_by(|n| n.role() == egui::accesskit::Role::MultilineTextInput && !n.is_hidden() && n.label().as_deref() == Some("Edit"))
         .next()
         .expect("note editor")
+}
+
+/// The open note editors (see [`note_editor`]).
+fn note_editors<'a>(h: &'a Harness<'static, PdfCraftApp>) -> Vec<egui_kittest::Node<'a>> {
+    h.query_all_by(|n| n.role() == egui::accesskit::Role::MultilineTextInput && !n.is_hidden() && n.label().as_deref() == Some("Edit"))
+        .collect()
+}
+
+/// Write a note on the mark at screen point `p` as a person does: its menu's Add a comment.
+fn write_on_mark(h: &mut Harness<'static, PdfCraftApp>, p: egui::Pos2) {
+    h.hover_at(p);
+    h.run_steps(1);
+    h.event(egui::Event::PointerButton { pos: p, button: egui::PointerButton::Secondary, pressed: true, modifiers: Default::default() });
+    h.event(egui::Event::PointerButton { pos: p, button: egui::PointerButton::Secondary, pressed: false, modifiers: Default::default() });
+    h.run_steps(3);
+    h.query_all_by(|n| n.label().as_deref() == Some("Add a comment") && !matches!(n.role(), Role::TextInput | Role::MultilineTextInput))
+        .last()
+        .expect("the mark's menu offers Add a comment")
+        .click();
+    h.run_steps(3);
+}
+
+/// The middle of glyphs `from..to` of page 1, on screen.
+fn glyphs_middle(h: &Harness<'static, PdfCraftApp>, from: usize, to: usize) -> egui::Pos2 {
+    let v = &h.state().views[0];
+    let (a, b) = (v.glyph_screen_pos(0, from).expect("glyph"), v.glyph_screen_pos(0, to).expect("glyph"));
+    a + (b - a) / 2.0
 }
 
 /// The text in the open note editor.
@@ -433,7 +467,8 @@ fn clicking_the_page_gives_the_keyboard_back_from_a_highlight_note() {
         app.set_option(&egui::Context::default(), "panel", "comments").unwrap();
     });
     highlight_text(&mut h, 4, 14);
-    assert!(note_editor(&h).is_focused(), "a new highlight's note takes the keyboard straight away");
+    write_on_mark(&mut h, glyphs_middle(&h, 4, 14));
+    assert!(note_editor(&h).is_focused(), "a highlight's note takes the keyboard straight away");
     h.event(egui::Event::Text("Note".into()));
     h.run_steps(2);
     assert_eq!(note(&h).as_deref(), Some("Note"), "typing goes into the note");
@@ -463,6 +498,7 @@ fn drawing_another_comment_takes_the_keyboard_from_a_highlight_note() {
         app.set_option(&egui::Context::default(), "panel", "comments").unwrap();
     });
     highlight_text(&mut h, 4, 14);
+    write_on_mark(&mut h, glyphs_middle(&h, 4, 14));
     assert!(note_editor(&h).is_focused());
     // The tools are picked without a click, as a shortcut would: the drawing alone must take
     // the keyboard back. An empty note closes.
@@ -476,7 +512,8 @@ fn drawing_another_comment_takes_the_keyboard_from_a_highlight_note() {
     h.state_mut().quick_tool = QuickTool::Comment(CommentTool::Highlight);
     drag_pt(&mut h, (160.0, 100.0), (260.0, 40.0));
     h.run_steps(2);
-    assert_eq!(note(&h), Some(String::new()), "the new area highlight's note opens");
+    write_on_mark(&mut h, at(&h, 210.0, 70.0));
+    assert_eq!(note(&h), Some(String::new()), "the area highlight's note opens");
     assert!(note_editor(&h).is_focused());
     h.event(egui::Event::Text("Note".into()));
     h.run_steps(2);
@@ -727,7 +764,9 @@ fn selecting_text_after_a_highlight_reopens_actions_without_losing_the_comment_d
         h.get_by_role_and_label(Role::Group, "Selection").get_by_role_and_label(Role::Button, "Highlight").click();
         h.run_steps(3);
         assert_eq!(comments(&h).len(), 1, "the selection action added the highlight");
-        assert!(h.state().views[0].session.comments.panel.editing.is_some(), "the highlight's note editor stays open");
+        assert!(h.state().views[0].session.comments.panel.editing.is_none(), "a new highlight opens no note");
+        write_on_mark(&mut h, glyphs_middle(&h, 4, 8));
+        assert!(h.state().views[0].session.comments.panel.editing.is_some(), "the highlight's note editor is open");
         let editor = h.get_by_role_and_label(Role::MultilineTextInput, "Edit");
         editor.focus();
         if !draft.is_empty() {

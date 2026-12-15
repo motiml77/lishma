@@ -157,7 +157,12 @@ pub(crate) fn context_rows(ui: &mut egui::Ui, cx: CommentMenuCx<'_>) -> Option<C
                     focus: true,
                 });
             }
-            if row(ui, tl!("Reply"), allowed) {
+            // A mark nothing was written on is not in the Comments panel yet: its row writes its note there instead.
+            let bare = crate::comments_panel::is_bare_mark(a, info.annotations.iter().any(|r| r.state.is_none() && r.replies_to(a)));
+            if row(ui, if bare { tl!("Add a comment") } else { tl!("Reply") }, allowed) {
+                if bare {
+                    view.session.comments.open_editor(page, index, String::new());
+                }
                 view.session.comments.reveal = true;
                 action = Some(CanvasAction::OpenComments);
             }
