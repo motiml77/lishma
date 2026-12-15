@@ -46,11 +46,11 @@ fn controls(app: &mut PdfCraftApp, ui: &mut Ui, top: bool) {
         IconButton::command(IconId::new(icon), "view.rail.in_rail").show(ui);
     }
 
-    let (field_size, caption_size) = {
+    let field_size = {
         let env = Env::of(ui);
         // The page box takes the rail's whole width, as the zoom field does, so a four-digit page number fits.
         let width = if top { env.tokens.size.rail.button } else { ui.available_width() };
-        (egui::vec2(width, env.tokens.size.control.md), env.tokens.typography.caption.size)
+        egui::vec2(width, env.tokens.size.control.md)
     };
     // Taken once, in the pass that shows the field, also while the field is not focused.
     let reselect = std::mem::take(&mut view.page_input_reselect);
@@ -84,14 +84,21 @@ fn controls(app: &mut PdfCraftApp, ui: &mut Ui, top: bool) {
     let shown = if current < page_count { current + 1 } else { page_count };
     let of = crate::i18n::fmt(crate::i18n::t("Page {p} of {n}"), &[("p", &shown.to_string()), ("n", &page_count.to_string())]);
     let position = super::page_position(current, page_count, label);
-    // "1488/1500" has no space to wrap at and is wider than the rail: it breaks after the slash instead.
-    let one_line =
-        ui.fonts_mut(|fonts| fonts.layout_no_wrap(position.clone(), egui::FontId::proportional(caption_size), egui::Color32::PLACEHOLDER).size().x);
     if top {
-        Text::new(position).role(TypeRole::Caption).tooltip(of).show(ui);
+        // "1488/1500" has no space to wrap at and is wider than the rail: it breaks after the slash instead.
+        Text::new(position).role(TypeRole::Caption).tooltip(of.clone()).show(ui);
     } else {
-        let position = if one_line > ui.available_width() { position.replacen('/', "/\n", 1) } else { position };
-        ui.vertical_centered(|ui| Text::new(position).role(TypeRole::Caption).tooltip(of).show(ui));
+        // The rail stacks the editable current-page field over this caption, so a bare page number under it read as
+        // two numbers with no meaning (#rail-clarity). Name the total here — "of N" — so the pair reads as "page,
+        // of N"; the full "Page p of N" stays on the tooltip. A non-numeric label (roman front matter) keeps its
+        // position, which is not the field's plain number.
+        let number = shown.to_string();
+        let caption = if label.is_empty() || label == number {
+            crate::i18n::fmt(crate::i18n::t("of {n}"), &[("n", &page_count.to_string())])
+        } else {
+            position
+        };
+        ui.vertical_centered(|ui| Text::new(caption).role(TypeRole::Caption).tooltip(of.clone()).show(ui));
     }
 
     IconButton::command(IconId::new("chevron_left"), "view.previous_view").show(ui);
