@@ -259,6 +259,33 @@ fn move_toolbar(app: &mut PdfCraftApp, rect: egui::Rect) {
     drop(Arc::make_mut(&mut app.dock).apply(Action::move_floating(PanelId::Toolbar, rect), false, permissions));
 }
 
+/// Whether the floating toolbar is laid across — a horizontal row, wider than it is tall — rather than down a
+/// column. A docked or closed toolbar is not across.
+pub(crate) fn toolbar_is_across(app: &PdfCraftApp) -> bool {
+    toolbar_rect(&app.dock).is_some_and(|r| r.width() > r.height())
+}
+
+/// Lays the floating toolbar across (one row of every tool) or down (one column). The rail takes one grid step per
+/// tool along the long side and one across, and the window is reshaped to the same shape. A docked or closed
+/// toolbar is left as it is.
+pub(crate) fn set_toolbar_across(app: &mut PdfCraftApp, across: bool) {
+    let Some(rect) = toolbar_rect(&app.dock) else { return };
+    let cells = crate::hotbar::rail_cells(app).max(1);
+    let steps = if across { u16::try_from(cells).unwrap_or(u16::MAX) } else { 1 };
+    drop(Arc::make_mut(&mut app.dock).apply(Action::set_column_steps(PanelId::Toolbar, steps), false, permissions));
+    // The cell is the window's short side as it stands; across keeps that as the height and sets `cells` of them
+    // along the width, down the other way round.
+    let cell = rect.width().min(rect.height()).max(1.0);
+    let long = cell * cells as f32;
+    let size = if across { egui::vec2(long, cell) } else { egui::vec2(cell, long) };
+    move_toolbar(app, egui::Rect::from_min_size(rect.min, size));
+}
+
+/// Flips the floating toolbar between across (a row) and down (a column).
+pub(crate) fn toggle_toolbar_across(app: &mut PdfCraftApp) {
+    set_toolbar_across(app, !toolbar_is_across(app));
+}
+
 /// Older workspaces stored a width in points. Fit it to whole toolbar cells, including the one-cell minimum.
 fn restore_toolbar_steps(app: &mut PdfCraftApp, ui: &Ui) {
     let layout = app.dock.layout();

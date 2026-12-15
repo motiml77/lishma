@@ -3335,3 +3335,4 @@ document scrollbar width	Wide	רחב
 	Skip text in the bottom part of each page when selecting and copying. Set to 0 to include the whole page.	דילוג על טקסט בחלק התחתון של כל עמוד בבחירה ובהעתקה. 0 כולל את כל העמוד.
 	JavaScript is turned off (Preferences → JavaScript).	JavaScript כבוי (העדפות ← JavaScript).
 	of {n}	מתוך {n}
+	Lay the toolbar across	סידור סרגל הכלים לרוחב

@@ -254,6 +254,7 @@ impl PdfCraftApp {
                 }
             }
             "view.rail.top" | "view.rail.in_rail" => self.move_rail_controls(ctx, active, id == "view.rail.top"),
+            "view.toolbar.across" => crate::side_panels::toggle_toolbar_across(self),
             "home.unpin_tool" => {
                 // PLAN: assumed params `{ "tool": <group id> }` and `PdfCraftApp::unpin_tool(&mut self, &str)` (pdf-chrome-w9).
                 if let Some(tool) = fired.command.params.get("tool").and_then(|t| t.as_str()) {

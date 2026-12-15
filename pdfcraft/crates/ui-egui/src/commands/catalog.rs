@@ -32,6 +32,8 @@ pub(crate) const CATALOG_ONLY: &[(&str, &str, &str)] = &[
     // The view controls (page number, page stepping, zoom, page display) in a bar above the document, or back in the rail.
     ("view.rail.top", "Show navigation controls at the Top", "rows-3"),
     ("view.rail.in_rail", "Show navigation controls in the Rail", "panel-right"),
+    // The floating toolbar across (a row) or down (a column).
+    ("view.toolbar.across", "Lay the toolbar across", "move-horizontal"),
     ("view.fit_toggle", "Toggle fit", "scan"),
     ("bookmark.paste", "Paste bookmarks", "clipboard-paste"),
     ("bookmark.expand_all", "Expand all bookmarks", "chevrons-down"),
@@ -64,6 +66,7 @@ fn kind_of(id: &str) -> CommandKind {
         | "view.side_panel"
         | "view.tools_pane"
         | "view.split"
+        | "view.toolbar.across"
         | "view.rulers" => CommandKind::Toggle,
         _ => CommandKind::Command,
     }
@@ -305,6 +308,7 @@ fn checked(app: &PdfCraftApp, command: &CommandRef) -> Option<bool> {
         "view.side_panel" => app.right().is_some(),
         "view.tools_pane" => app.left_open(),
         "view.split" => app.panes.split.is_some(),
+        "view.toolbar.across" => crate::side_panels::toolbar_is_across(app),
         "view.theme.system" => app.theme_preference == ModeChoice::System,
         "view.theme.light" => app.theme_preference == ModeChoice::Light,
         "view.theme.dark" => app.theme_preference == ModeChoice::Dark,

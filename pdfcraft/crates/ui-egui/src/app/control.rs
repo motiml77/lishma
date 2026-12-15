@@ -163,6 +163,14 @@ impl PdfCraftApp {
                 let g = pdfcraft_engine::catalog::group(value).ok_or_else(|| format!("unknown tool {value}"))?;
                 self.select_tool(ctx, g.id);
             }
+            ("toolbar", _) => {
+                let across = match value {
+                    "across" | "horizontal" | "row" => true,
+                    "down" | "vertical" | "column" => false,
+                    _ => return Err("toolbar must be across or down".into()),
+                };
+                crate::side_panels::set_toolbar_across(self, across);
+            }
             ("left", _) => self.set_left_open(value != "closed"),
             ("home", _) => {
                 self.active = None;
