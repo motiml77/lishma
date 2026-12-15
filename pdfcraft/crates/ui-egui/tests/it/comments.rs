@@ -371,7 +371,8 @@ fn a_new_highlight_is_listed_only_once_a_note_is_written_on_it() {
     assert_eq!(comments(&h).len(), 2);
     assert_eq!(note(&h), None);
     // Add a comment in the area highlight's menu writes its note in the panel.
-    write_on_mark(&mut h, at(&h, 90.0, 70.0));
+    let mark = at(&h, 90.0, 70.0);
+    write_on_mark(&mut h, mark);
     assert_eq!(note(&h), Some(String::new()), "the Comments panel edits the highlight's note");
     assert_eq!(h.state().views[0].session.comments.selection(), vec![(0, 1)], "the editor belongs to the second highlight");
     assert!(note_editor(&h).is_focused(), "the note takes the keyboard");
@@ -467,7 +468,8 @@ fn clicking_the_page_gives_the_keyboard_back_from_a_highlight_note() {
         app.set_option(&egui::Context::default(), "panel", "comments").unwrap();
     });
     highlight_text(&mut h, 4, 14);
-    write_on_mark(&mut h, glyphs_middle(&h, 4, 14));
+    let mark = glyphs_middle(&h, 4, 14);
+    write_on_mark(&mut h, mark);
     assert!(note_editor(&h).is_focused(), "a highlight's note takes the keyboard straight away");
     h.event(egui::Event::Text("Note".into()));
     h.run_steps(2);
@@ -498,7 +500,8 @@ fn drawing_another_comment_takes_the_keyboard_from_a_highlight_note() {
         app.set_option(&egui::Context::default(), "panel", "comments").unwrap();
     });
     highlight_text(&mut h, 4, 14);
-    write_on_mark(&mut h, glyphs_middle(&h, 4, 14));
+    let mark = glyphs_middle(&h, 4, 14);
+    write_on_mark(&mut h, mark);
     assert!(note_editor(&h).is_focused());
     // The tools are picked without a click, as a shortcut would: the drawing alone must take
     // the keyboard back. An empty note closes.
@@ -512,7 +515,8 @@ fn drawing_another_comment_takes_the_keyboard_from_a_highlight_note() {
     h.state_mut().quick_tool = QuickTool::Comment(CommentTool::Highlight);
     drag_pt(&mut h, (160.0, 100.0), (260.0, 40.0));
     h.run_steps(2);
-    write_on_mark(&mut h, at(&h, 210.0, 70.0));
+    let mark = at(&h, 210.0, 70.0);
+    write_on_mark(&mut h, mark);
     assert_eq!(note(&h), Some(String::new()), "the area highlight's note opens");
     assert!(note_editor(&h).is_focused());
     h.event(egui::Event::Text("Note".into()));
@@ -765,7 +769,8 @@ fn selecting_text_after_a_highlight_reopens_actions_without_losing_the_comment_d
         h.run_steps(3);
         assert_eq!(comments(&h).len(), 1, "the selection action added the highlight");
         assert!(h.state().views[0].session.comments.panel.editing.is_none(), "a new highlight opens no note");
-        write_on_mark(&mut h, glyphs_middle(&h, 4, 8));
+        let mark = glyphs_middle(&h, 4, 8);
+        write_on_mark(&mut h, mark);
         assert!(h.state().views[0].session.comments.panel.editing.is_some(), "the highlight's note editor is open");
         let editor = h.get_by_role_and_label(Role::MultilineTextInput, "Edit");
         editor.focus();
