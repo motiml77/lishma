@@ -395,8 +395,7 @@ fn note_editor<'a>(h: &'a Harness<'static, PdfCraftApp>) -> egui_kittest::Node<'
 
 /// The open note editors (see [`note_editor`]).
 fn note_editors<'a>(h: &'a Harness<'static, PdfCraftApp>) -> Vec<egui_kittest::Node<'a>> {
-    h.query_all_by(|n| n.role() == egui::accesskit::Role::MultilineTextInput && !n.is_hidden() && n.label().as_deref() == Some("Edit"))
-        .collect()
+    h.query_all_by(|n| n.role() == egui::accesskit::Role::MultilineTextInput && !n.is_hidden() && n.label().as_deref() == Some("Edit")).collect()
 }
 
 /// Write a note on the mark at screen point `p` as a person does: its menu's Add a comment.
