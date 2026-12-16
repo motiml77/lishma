@@ -86,7 +86,12 @@ fn keep_off_the_taskbar(hwnd: &HWND) {
 /// Where a maximized `window` belongs: the `work` area, when it is somewhere else. A work area as large as the
 /// `monitor` (no taskbar, or one that hides itself) is left to Windows.
 fn maximized_bounds(window: RECT, work: RECT, monitor: RECT) -> Option<RECT> {
-    if work == monitor || window == work || work.right <= work.left || work.bottom <= work.top {
+    // A borderless window can sit a pixel or two off the work area; comparing within a tolerance keeps the guard
+    // from resizing it every frame (a visible fight) once it is in place, and leaves an auto-hiding taskbar (whose
+    // work area is all but a sliver of the monitor) to the OS.
+    let near = |a: i32, b: i32| (a - b).abs() <= 2;
+    let same = |r: RECT, s: RECT| near(r.left, s.left) && near(r.top, s.top) && near(r.right, s.right) && near(r.bottom, s.bottom);
+    if same(work, monitor) || same(window, work) || work.right <= work.left || work.bottom <= work.top {
         return None;
     }
     Some(work)
@@ -114,6 +119,12 @@ mod tests {
         assert!(fitted.bottom <= work.bottom && fitted.top >= monitor.top, "inside the work area: {fitted}");
         assert!(maximized_bounds(fitted, work, monitor).is_none(), "settled once inside");
         assert!(maximized_bounds(maximized, monitor, monitor).is_none(), "no taskbar to keep clear");
+        // A window a pixel or two off the work area is already in place: no per-frame fight.
+        let off_by_one = RECT { left: 1, top: -1, right: 1919, bottom: 1041 };
+        assert!(maximized_bounds(off_by_one, work, monitor).is_none(), "close enough is left alone");
+        // An auto-hiding taskbar reserves only a sliver, so the work area is all but a couple of pixels of the monitor.
+        let sliver = RECT { bottom: 1079, ..monitor };
+        assert!(maximized_bounds(maximized, sliver, monitor).is_none(), "an auto-hiding taskbar is left to the OS");
     }
 
     #[test]
