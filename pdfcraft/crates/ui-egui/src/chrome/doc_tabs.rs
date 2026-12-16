@@ -571,6 +571,13 @@ fn show_tab_context_menu(app: &mut PdfCraftApp, ui: &mut egui::Ui, place: Place,
         {
             chosen = Some(Action::Rename(id));
         }
+        // lishma: pin the document to Home so it stays above the recent files.
+        if let Some(id) = doc.filter(|_| path.is_some()) {
+            let pin_home = if app.is_pinned_to_home(path.as_deref().unwrap_or_default()) { tl!("Unpin from Home") } else { tl!("Pin to Home") };
+            if MenuItem::new(pin_home.to_string()).show(ui).ran {
+                chosen = Some(Action::PinHome(id));
+            }
+        }
     });
     if !open || menu.output.closed.is_some() {
         app.panes.tab_menu = None;

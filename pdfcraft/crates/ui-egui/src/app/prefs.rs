@@ -263,6 +263,7 @@ impl PdfCraftApp {
             settings::Dock { dock: json_text(&*self.dock), rail_side: name_of(&self.rail_side), rail_controls_top: Some(self.rail_controls_top) };
         let recent = settings::Recent {
             recent: json_text(&self.recent.iter().take(self.recent_limit).collect::<Vec<_>>()),
+            pinned: json_text(&self.pinned_recent),
             recent_limit: u32::try_from(self.recent_limit).ok(),
             recent_view: name_of(&self.recent_view),
             recent_sort: name_of(&self.recent_sort),
@@ -325,6 +326,9 @@ impl PdfCraftApp {
             self.recent_limit = usize::try_from(limit).map_or(crate::RECENT_FILES_MAX, |n| n.min(crate::RECENT_FILES_MAX));
         }
         self.recent.truncate(self.recent_limit);
+        if let Some(entries) = parsed(&s.pinned).as_ref().and_then(serde_json::Value::as_array) {
+            self.pinned_recent = entries.iter().filter_map(|e| serde_json::from_value(e.clone()).ok()).collect();
+        }
         if let Some(view) = s.recent_view.as_deref().and_then(from_name) {
             self.recent_view = view;
         }

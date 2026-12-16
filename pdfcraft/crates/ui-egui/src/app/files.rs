@@ -499,6 +499,11 @@ impl PdfCraftApp {
             crate::macos_association::repair(std::path::Path::new(&p));
             self.recent.retain(|r| r.path != p);
             self.recent_check.opened(&p);
+            // lishma: a pinned document's entry follows its opening (name, page count, size), so its Home card stays
+            // current.
+            if let Some(pinned) = self.pinned_recent.iter_mut().find(|r| r.path == p) {
+                *pinned = RecentFile { name: name.to_string(), path: p.clone(), pages, size };
+            }
             self.recent.insert(0, RecentFile { name: name.to_string(), path: p, pages, size });
             self.recent.truncate(self.recent_limit);
         }
@@ -925,6 +930,39 @@ impl PdfCraftApp {
         }
         #[cfg(target_arch = "wasm32")]
         let _ = path;
+    }
+
+    /// lishma: whether `path` is pinned to Home.
+    pub(crate) fn is_pinned_to_home(&self, path: &str) -> bool {
+        self.pinned_recent.iter().any(|r| r.path == path)
+    }
+
+    /// lishma: stops pinning `path` to Home, and saves.
+    pub(crate) fn unpin_from_home(&mut self, path: &str) {
+        let before = self.pinned_recent.len();
+        self.pinned_recent.retain(|r| r.path != path);
+        if self.pinned_recent.len() != before {
+            self.save_settings();
+        }
+    }
+
+    /// lishma: pins the document `id` to Home (or unpins it when it is already pinned), and saves. A document with no
+    /// path on disk cannot be pinned. The card's name, page count and size come from the recent entry when there is
+    /// one, else from the open document and the file on disk.
+    pub(crate) fn toggle_pinned_to_home(&mut self, id: DocId) {
+        let Some(path) = self.session.get(id).and_then(|d| d.path.clone()) else { return };
+        if self.is_pinned_to_home(&path) {
+            self.unpin_from_home(&path);
+            return;
+        }
+        let entry = self.recent.iter().find(|r| r.path == path).cloned().unwrap_or_else(|| {
+            let name = std::path::Path::new(&path).file_name().map_or_else(|| path.clone(), |n| n.to_string_lossy().into_owned());
+            let pages = self.session.get(id).map_or(0, |d| d.info.pages.len());
+            let size = std::fs::metadata(&path).map(|m| m.len() as usize).unwrap_or(0);
+            RecentFile { name, path: path.clone(), pages, size }
+        });
+        self.pinned_recent.insert(0, entry);
+        self.save_settings();
     }
 
     #[cfg(not(target_arch = "wasm32"))]

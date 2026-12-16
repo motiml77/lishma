@@ -33,6 +33,8 @@ pub(crate) enum Action {
     Reopen,
     Reveal(DocId),
     Rename(DocId),
+    /// lishma: pin this tab's document to Home, or unpin it.
+    PinHome(DocId),
     /// Split right (or down) with a tab, by its view key.
     Split {
         tab: u64,
@@ -152,6 +154,7 @@ impl crate::PdfCraftApp {
                 }
             }
             Action::Rename(id) => self.start_rename(ctx, id),
+            Action::PinHome(id) => self.toggle_pinned_to_home(id),
         }
     }
 }

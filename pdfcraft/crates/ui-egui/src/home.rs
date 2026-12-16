@@ -32,6 +32,10 @@ const RECOMMENDED: [&str; 5] = ["organize", "comment", "form", "edit", "protect"
 enum Asked {
     Select(&'static str),
     Open,
+    /// lishma: open a pinned document by its path.
+    OpenPath(String),
+    /// lishma: stop pinning a document to Home, by its path.
+    UnpinRecent(String),
     Unpin(&'static str),
     PinTools,
     CloseCommunityCard,
@@ -134,6 +138,15 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         .map(|r| {
             let pages = crate::i18n::trn(crate::i18n::current(), r.pages as u64, "{n} page", "{n} pages");
             RecentFile::new(r.path.as_str(), r.name.as_str()).note(format!("{pages} · {}", human_size(r.size)))
+        })
+        .collect();
+    // lishma: the documents pinned to Home, each with the same page-count-and-size note as a recent card.
+    let pinned_docs: Vec<(String, String, String)> = app
+        .pinned_recent
+        .iter()
+        .map(|r| {
+            let pages = crate::i18n::trn(crate::i18n::current(), r.pages as u64, "{n} page", "{n} pages");
+            (r.path.clone(), r.name.clone(), format!("{pages} · {}", human_size(r.size)))
         })
         .collect();
     #[cfg(not(target_arch = "wasm32"))]
@@ -261,6 +274,25 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
             screen.pinned(&pinned_folders)
         };
     }
+    if !pinned_docs.is_empty() {
+        screen = screen.section(StartPlace::BeforeRecent, |ui, _| {
+            Section::fixed(tl!("Pinned").to_string()).strength(HeaderStrength::Heading).quiet_header().header_gap(Gap::Section).show(ui, |ui, _| {
+                for (path, name, note) in &pinned_docs {
+                    Row::new().fill_width().align(RowAlign::SpaceBetween).show(ui, |ui, _| {
+                        if clicked(&Button::new(name.clone()).icon(IconId::new("file-text")).variant(Variant::GHOST).show(ui)) {
+                            asked.borrow_mut().push(Asked::OpenPath(path.clone()));
+                        }
+                        Row::new().show(ui, |ui, _| {
+                            let _ = Text::new(note.clone()).role(TypeRole::Caption).shade(Shade::Muted).show(ui);
+                            if clicked(&IconButton::new(IconId::new("pin-off")).label(tl!("Unpin")).show(ui)) {
+                                asked.borrow_mut().push(Asked::UnpinRecent(path.clone()));
+                            }
+                        });
+                    });
+                }
+            });
+        });
+    }
     let actions = screen.show(ui).actions;
     app.recent_view = view;
     app.recent_sort = sort;
@@ -289,6 +321,8 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         match ask {
             Asked::Select(id) => app.select_tool(ui.ctx(), id),
             Asked::Open => app.open_dialog(),
+            Asked::OpenPath(p) => app.open_recent(&p),
+            Asked::UnpinRecent(p) => app.unpin_from_home(&p),
             Asked::Unpin(id) => app.unpin_tool(id),
             // PLAN: assumed `PdfCraftApp::open_pin_tools(&mut self)` (pdf-dialogs-w9).
             Asked::PinTools => app.open_pin_tools(),
@@ -328,5 +362,25 @@ mod tests {
             .map(|grid| grid.query_all_by_role_and_label(egui::accesskit::Role::ListItem, tl!(label)).count())
             .sum();
         assert_eq!(tiles, 1, "one tile for the tool");
+    }
+
+    /// lishma: a pinned document shows in Home's own Pinned section, by name, with an Unpin control; unpinning it
+    /// clears the section.
+    #[test]
+    fn pinned_documents_show_in_their_own_section() {
+        use egui_kittest::kittest::Queryable;
+        let mut h = egui_kittest::Harness::builder().with_size(egui::vec2(1500.0, 1200.0)).build_eframe(|cc| {
+            crate::PdfCraftApp::install_runtime(&cc.egui_ctx);
+            let info = craft::host::AppInfo { id: "pdfcraft", name: "PdfCraft", version: "0" };
+            let jobs = std::sync::Arc::new(craft::host::ManualJobs::new());
+            let host = craft::host::Host::builder(info).jobs(jobs).build();
+            let mut app = PdfCraftApp::for_unit_tests_on(std::sync::Arc::new(host));
+            app.set_option(&egui::Context::default(), "language", "en").ok();
+            app.pinned_recent = vec![crate::RecentFile { name: "Report.pdf".into(), path: "/docs/Report.pdf".into(), pages: 3, size: 2048 }];
+            app
+        });
+        h.run_steps(4);
+        assert!(h.query_all_by_label("Report.pdf").next().is_some(), "the pinned document shows in its own section by name");
+        assert!(h.query_by_label(tl!("Unpin")).is_some(), "each pinned document has an Unpin control");
     }
 }

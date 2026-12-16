@@ -163,6 +163,15 @@ impl PdfCraftApp {
                 let g = pdfcraft_engine::catalog::group(value).ok_or_else(|| format!("unknown tool {value}"))?;
                 self.select_tool(ctx, g.id);
             }
+            ("pin-home", _) => {
+                let on = matches!(value, "on" | "true" | "yes");
+                if let Some(id) = self.active.and_then(|i| self.views.get(i)).map(|v| v.id) {
+                    let pinned = self.session.get(id).and_then(|d| d.path.clone()).is_some_and(|p| self.is_pinned_to_home(&p));
+                    if on != pinned {
+                        self.toggle_pinned_to_home(id);
+                    }
+                }
+            }
             ("toolbar", _) => {
                 let across = match value {
                     "across" | "horizontal" | "row" => true,

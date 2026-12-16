@@ -376,6 +376,7 @@ impl PdfCraftApp {
             all_tools_query: String::new(),
             all_tools_tab: (None, false),
             recent: Vec::new(),
+            pinned_recent: Vec::new(),
             recent_limit: crate::RECENT_FILES_DEFAULT,
             recent_view: craft::ui::shell::RecentView::List,
             recent_sort: craft::ui::shell::RecentSort::Opened,

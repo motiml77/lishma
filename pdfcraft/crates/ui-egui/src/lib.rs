@@ -451,6 +451,9 @@ pub struct PdfCraftApp {
     /// tab coming to the front (Home, a document, Combine files) puts the view away.
     all_tools_tab: (Option<DocId>, bool),
     pub recent: Vec<RecentFile>,
+    /// lishma: documents pinned to Home, newest first. They show in their own section above the recent files and are
+    /// kept whatever the recent list drops, so an important document stays one click away.
+    pub pinned_recent: Vec<RecentFile>,
     /// How many recent files to keep, 0 for no list (Preferences ▸ Documents and view, #5572).
     pub recent_limit: usize,
     /// Home's recent files as cards or as a list.
