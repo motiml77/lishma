@@ -5695,3 +5695,20 @@ fn comment_menu_rows_follow_permissions_and_run_their_action() {
     }
     attachment_page_menu_row();
 }
+
+/// lishma: the comments list's × closes the panel and keeps it closed, even with a comment tool active (which opens
+/// the panel): the close must not be undone on a later frame (#comments-close).
+#[test]
+fn the_comments_panel_x_closes_it_and_it_stays_closed() {
+    let mut h = harness(|app| {
+        app.set_option(&egui::Context::default(), "panel", "comments").unwrap();
+        app.set_option(&egui::Context::default(), "quick", "highlight").unwrap();
+    });
+    assert!(h.query_by_label("Close Comments").is_some(), "the comments panel is open");
+    h.get_by_label("Close Comments").click();
+    for _ in 0..40 {
+        h.run_steps(1);
+    }
+    assert!(h.query_by_label("Close Comments").is_none(), "the X closes the comments panel");
+    assert!(h.query_by_label("Add a comment").is_none(), "and it stays closed over many frames");
+}
